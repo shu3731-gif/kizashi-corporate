@@ -11,9 +11,9 @@ Create implementation-ready, token-driven UI guidance for Kizashi Inc. that is o
 ## Style Foundations
 - Visual style: minimal, utility-first, accessibility-prioritized
 - English display, wordmark, navigation and labels use Space Grotesk.
-- Japanese headings, body, forms and the founder name use Noto Sans JP.
+- Japanese headings, body, forms and the founder name use Shippori Mincho.
 - Base font size is 16px. Compact scenes use 14px to keep the copy and actions in view.
-- Body weight is 400. Display headings use 500–600, with tighter spacing for Latin text.
+- Japanese prose uses medium weight and a warm off-white. Japanese headings and the founder name use semibold with modest tracking.
 - Use 1.75–1.85 leading for Japanese prose and 1.05–1.2 for display headings.
 
 ## Color Palette
@@ -68,7 +68,7 @@ Create implementation-ready, token-driven UI guidance for Kizashi Inc. that is o
 ## Refinement (2026-09-14)
 - Keep the seven current chapters and their CG subjects. Improve framing, hierarchy, and interaction in place.
 - `tokens.css` is the shared palette and type source; `app/globals.css` exposes the Tailwind v4 theme.
-- Pair English display headings with Japanese summaries. Tighten Latin display tracking and keep natural spacing for Japanese prose.
+- Pair tightly spaced English display headings with Mincho Japanese summaries. Keep natural spacing in Japanese prose.
 - Desktop: reserve the left column for copy and compose CG to the right. Perspective reverses this arrangement.
 - Portrait: compose CG above the text. The scene selector and controls remain reachable at the bottom.
 - Use real loading readiness, not simulated technical logs or invented progress percentages.

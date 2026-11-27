@@ -3,15 +3,17 @@
   --color-surface: #111111;
   --color-ink: #f5f5f3;
   --color-muted: #a0a5b1;
+  --color-prose: #c1beb6;
   --color-accent: #c8ab82;
   --color-rule: #353535;
   --color-focus: #f1cf9f;
   --color-overlay: rgb(6 6 6 / 96%);
-  --font-body: var(--font-noto-sans-jp), "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: var(--font-shippori-mincho), "Hiragino Mincho ProN", "Yu Mincho", serif;
   --font-display: var(--font-space-grotesk), var(--font-body);
   --font-brush: "Yuji Syuku", serif;
   --tracking-display: -0.045em;
   --tracking-label: 0.06em;
+  --tracking-japanese-heading: 0.05em;
   --space-xs: 8px;
   --space-sm: 16px;
   --space-md: 24px;

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Noto_Sans_JP, Space_Grotesk } from "next/font/google"
+import { Shippori_Mincho, Space_Grotesk } from "next/font/google"
 import ClarityAnalytics from "./components/ClarityAnalytics"
 import "./globals.css"
 
@@ -13,8 +13,9 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 })
 
-const notoSans = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
+const shipporiMincho = Shippori_Mincho({
+  variable: "--font-shippori-mincho",
+  weight: ["500", "600"],
   preload: false,
   display: "swap",
 })
@@ -139,7 +140,7 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${spaceGrotesk.variable} ${notoSans.variable}`}>
+    <html lang="ja" className={`${spaceGrotesk.variable} ${shipporiMincho.variable}`}>
       <head>
         {/* Brush calligraphy face for the Intro 兆 (sampled into particles). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
