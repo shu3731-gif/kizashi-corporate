@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Noto_Sans_JP, Space_Grotesk } from "next/font/google"
 import ClarityAnalytics from "./components/ClarityAnalytics"
 import "./globals.css"
 
@@ -7,14 +7,16 @@ const SITE_URL = "https://kizashiatelier.com"
 const SITE_TITLE = "Kizashi Inc. | Web制作・EC・業務効率化・AI活用"
 const SITE_DESCRIPTION = "Kizashi Inc.は、ブランドサイト・ECサイト制作、業務効率化、AI活用を通じて、企業の構想を成果につながるデジタル体験と仕組みにします。"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  display: "swap",
 })
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const notoSans = Noto_Sans_JP({
+  variable: "--font-noto-sans-jp",
+  preload: false,
+  display: "swap",
 })
 
 export const metadata: Metadata = {
@@ -137,13 +139,13 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="ja" className={`${spaceGrotesk.variable} ${notoSans.variable}`}>
       <head>
         {/* Brush calligraphy face for the Intro 兆 (sampled into particles). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Yuji+Mai&family=Yuji+Syuku&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E5%85%86&display=swap"
           rel="stylesheet"
         />
       </head>

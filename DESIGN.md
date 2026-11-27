@@ -10,11 +10,11 @@ Create implementation-ready, token-driven UI guidance for Kizashi Inc. that is o
 
 ## Style Foundations
 - Visual style: minimal, utility-first, accessibility-prioritized
-- Main font: Hiragino Kaku Gothic ProN / system-ui sans-serif
-- Mono font: Geist Mono / monospace
-- Base font size: 16px
-- Base font weight: 400
-- Line height: 1.6
+- English display, wordmark, navigation and labels use Space Grotesk.
+- Japanese headings, body, forms and the founder name use Noto Sans JP.
+- Base font size is 16px. Compact scenes use 14px to keep the copy and actions in view.
+- Body weight is 400. Display headings use 500–600, with tighter spacing for Latin text.
+- Use 1.75–1.85 leading for Japanese prose and 1.05–1.2 for display headings.
 
 ## Color Palette
 - `color.text.primary` = #000000
@@ -55,7 +55,7 @@ Create implementation-ready, token-driven UI guidance for Kizashi Inc. that is o
 
 ## Rules: Do
 - Use large, confident typography
-- Use monospace for labels, captions, metadata
+- Use the display face with tabular numerals for chapter labels and navigation.
 - Let whitespace breathe — never crowd elements
 - Full-bleed dark 3D chapters with an unframed reading column
 
@@ -68,11 +68,11 @@ Create implementation-ready, token-driven UI guidance for Kizashi Inc. that is o
 ## Refinement (2026-09-14)
 - Keep the seven current chapters and their CG subjects. Improve framing, hierarchy, and interaction in place.
 - `tokens.css` is the shared palette and type source; `app/globals.css` exposes the Tailwind v4 theme.
-- English display headings are paired with readable Japanese summaries. Use zero letter-spacing.
+- Pair English display headings with Japanese summaries. Tighten Latin display tracking and keep natural spacing for Japanese prose.
 - Desktop: reserve the left column for copy and compose CG to the right. Perspective reverses this arrangement.
 - Portrait: compose CG above the text. The scene selector and controls remain reachable at the bottom.
 - Use real loading readiness, not simulated technical logs or invented progress percentages.
 - Intro skip, scene index, keyboard navigation, motion pause, and native modal focus handling are required.
 - Respect reduced-motion preferences. No automatic sound. Stop continuous rendering while motion is paused.
 - Validate all seven scenes, initial load, repeat visits, and widths 320 / 375 / 414 / 768 / 1440.
-- Calligraphic glyphs and the existing founder signatures are artwork exceptions to the two UI font families.
+- The calligraphic 「兆」 glyph uses Yuji Syuku as artwork in the intro and its fallback.
