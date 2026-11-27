@@ -22,7 +22,6 @@ const SCENES = [
 
 const FOUNDERS = [
   { name: "渡辺 洲", lines: ["私たちは「兆し」という名に、ひとつの信念を込めました。", "どんな大きな変化も、はじまりは小さな予兆にすぎない。", "その兆しを誰よりも早く捉え、確かな形にする。それが私たちの仕事です。"] },
-  { name: "田中 凌", lines: ["テクノロジーはあくまで手段。目的は、人の挑戦を一歩前へ進めること。", "お客様が見ている景色の、さらに先を一緒に描く。", "Kizashi は、そんな伴走者でありたいと願っています。"] },
 ]
 
 class CanvasBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
