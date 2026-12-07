@@ -1,0 +1,495 @@
+/*
+ * 現場ボードの紹介ページ（/genba）。効くのは .genba-page の中と、このページの html・body・解析の同意の帯だけ。
+ * 色は board.css の .gb-app と同じ値（本物の現場ボードの色）。差し色は予定の種類の色だけで、page.tsx が SCHEDULE_KINDS から直に塗る。
+ * 角の丸み：カード 16px（board.css の --r）、ボタン 11px（.primary・.sec）、色チップ 10px（.sd-chip）、見本の土台 24px。
+ * 影は2段：カードの弱い影（--shadow-1）と、浮かせた見本・端末の強い影（--shadow-2）。
+ * 枠：1440px 幅で左右 160px（中身 1120px）。1024px 以上は 12 列（列の間 32px）。3つ並び・2つ並びも、この列の線にそろう。
+ * 幅の区切り：1024px 以上は2列、768〜1023px は1列、767px 以下はスマホ。
+ * 文字の大きさ：節の見出し 40/1.3、機能の見出し 30/1.4、本文 16/1.9、注記 13。見出しは palt と少し詰めた字間。
+ * 動きは下の「動き」にまとめる（置く・現れる の2つと、見本ごとの動き）。
+ */
+
+/* ── サイト全体の決まり（app/globals.css）を打ち消す。数字は globals.css の行 ── */
+/* :15 暗い背景 → 白。上に貼り付くヘッダーの分だけ、ページ内リンク（#contact）の止まる位置を下げる */
+html:has(.genba-page), body:has(.genba-page) { background: #FFFFFF; color: #1D1D1F; }
+html:has(.genba-page) { scroll-padding-top: 80px; }
+.genba-page { color-scheme: light; }
+/* :21 押した瞬間に金色 → 普段の色のまま。詳細度 0,1,2：サイト全体の a:active（0,1,1）には勝ち、色を持つリンクのクラス（0,2,0）には負ける */
+html :where(.genba-page) a:active { color: inherit; }
+/* :22 色の移り変わり → 無し（指したときの動きは、下の「動き」で必要なものだけ付ける） */
+.genba-page a { transition: none; }
+/* :23 フォーカスの枠（金）→ 本物の青 */
+.genba-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* :24 文字選択（金）→ ブラウザの初期の色 */
+.genba-page ::selection { background: Highlight; color: HighlightText; }
+/* :26 見出しの折り返し → 区切り（.gp-ph）の中では折り返さない */
+.genba-page h1, .genba-page h2, .genba-page h3 { overflow-wrap: normal; }
+/* :18・:20 ボタンの決まり：このページに button は無い（押せるものはリンクだけ）。同意の帯のボタンは下で直す */
+/* :153-163 解析の同意の帯を、明るい見た目に（board.css と同じ） */
+body:has(.genba-page) .analytics-consent { border-top: 1px solid #E5E5EA; background: rgb(255 255 255 / 96%); color: #1D1D1F;
+  font-family: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Hiragino Kaku Gothic ProN", sans-serif; }
+body:has(.genba-page) .analytics-consent span { color: #86868B; }
+body:has(.genba-page) .analytics-consent a { border-bottom-color: #C1C1C6; }
+body:has(.genba-page) .analytics-consent a:hover, body:has(.genba-page) .analytics-consent a:active { color: #0071E3; }
+body:has(.genba-page) .analytics-consent :focus-visible { outline-color: #0071E3; outline-offset: 2px; }
+body:has(.genba-page) .analytics-consent-actions button { border: 1px solid #E5E5EA; border-radius: 10px; background: #FFFFFF; color: #1D1D1F; font-weight: 600; }
+body:has(.genba-page) .analytics-consent-actions button:hover { border-color: #1D1D1F; }
+body:has(.genba-page) .analytics-consent-actions button:active { color: #1D1D1F; }
+body:has(.genba-page) .analytics-consent-actions .consent-primary,
+body:has(.genba-page) .analytics-consent-actions .consent-primary:hover { border-color: #1D1D1F; background: #1D1D1F; color: #fff; }
+body:has(.genba-page) .analytics-consent-actions .consent-primary:active { color: #fff; }
+/* :329-331 動きを減らす設定：このページの動きは、この設定ではすべて止める（いちばん下）。打ち消さない */
+
+/* ── 土台 ── */
+.genba-page {
+  /* board.css の .gb-app と同じ値 */
+  --bg: #F5F5F7; --card: #FFFFFF; --ink: #1D1D1F; --muted: #86868B; --faint: #C1C1C6;
+  --line: #EDEDF0; --line2: #E5E5EA; --accent: #0071E3; --accent-soft: #E8F1FD;
+  --r: 16px;
+  /* 枠と列 */
+  --gutter: 40px; --gap: 32px; --head-h: 64px;
+  /* 枠の外の余白（ファーストビューの画面を、ここまで伸ばして画面の端で切る） */
+  --bleed: max(var(--gutter), (100vw - 1120px) / 2);
+  /* 影の2段 */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 14px rgb(0 0 0 / 5%);
+  --shadow-1-hover: 0 2px 4px rgb(0 0 0 / 5%), 0 12px 28px rgb(0 0 0 / 10%);
+  --shadow-2: 0 2px 6px rgb(16 32 64 / 6%), 0 28px 56px -16px rgb(16 32 64 / 24%);
+  /* 見本の土台（淡い青灰。方眼はファーストビューより薄く） */
+  --stage: #EEF2F6; --stage-line: rgb(16 40 80 / 4.5%);
+  /* 動きの速さ */
+  --appear: 600ms cubic-bezier(.22, 1, .36, 1);
+  --place: 380ms cubic-bezier(.2, .9, .3, 1.2);
+  position: relative;
+  background: var(--card); color: var(--ink);
+  font-family: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 16px; line-height: 1.9; -webkit-font-smoothing: antialiased;
+  /* 本文も語の途中で折り返さない（「ス｜マホ」を防ぐ。対応しないブラウザでは今までどおり） */
+  word-break: auto-phrase;
+}
+.genba-page .tnum { font-variant-numeric: tabular-nums; }
+.genba-page .gp-en { font-family: var(--font-space-grotesk), sans-serif; font-weight: 500; }
+/* 改行してよい区切り（Phrases）。区切りの中では改行しない */
+.genba-page .gp-ph { display: inline-block; }
+.genba-page .gp-in { width: min(1120px, 100% - 2 * var(--gutter)); margin: 0 auto; }
+.genba-page img { display: block; width: 100%; height: auto; }
+/* ヘッダーの色を替える目印（ここが画面から外れたらスクロールした） */
+.genba-page .gp-top { position: absolute; top: 0; left: 0; width: 1px; height: 16px; pointer-events: none; }
+
+/* 見出しの字（palt と少し詰めた字間） */
+.genba-page :is(h1, h2, h3, .gp-bridge, .gp-point-text, .gp-problem-text) { font-feature-settings: "palt"; }
+.genba-page .gp-h2 { font-size: 40px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+.genba-page .gp-h3 { font-size: 30px; font-weight: 800; line-height: 1.4; letter-spacing: -.01em; }
+.genba-page .gp-body { font-size: 16px; line-height: 1.9; text-wrap: pretty; }
+
+/* ボタン（本物の .primary・.sec の角と太さ。青は本物の右下の「＋ 予定を入れる」と同じ） */
+.genba-page :is(.gp-btn, .gp-btn-sec, .gp-btn-white) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+  border-radius: 11px; font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.genba-page .gp-btn-lg { min-height: 56px; padding: 0 20px; font-size: 16px; }
+.genba-page .gp-btn { background: var(--accent); color: #fff; }
+.genba-page .gp-btn-sec { border: 1px solid #D2D2D7; background: var(--card); color: var(--ink); }
+.genba-page .gp-btn-white { background: #fff; color: var(--accent); }
+.genba-page .gp-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.genba-page .gp-arr { display: inline-block; font-size: 1.15em; line-height: 1; }
+@media (hover: hover) {
+  .genba-page .gp-btn:hover { background: #0077ED; }
+  .genba-page .gp-btn-sec:hover { border-color: var(--ink); }
+  .genba-page .gp-btn-white:hover { background: #F0F6FF; }
+}
+
+/* 12 列 */
+@media (min-width: 1024px) {
+  .genba-page .gp-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+}
+
+/* 端末の枠（CSS だけ）。太さと角は枠の幅に合わせて伸び縮みする（cqw＝枠の幅の 1%） */
+.genba-page .gp-pc { container-type: inline-size; }
+.genba-page .gp-pc-screen { padding: 1.6cqw; border-radius: 2.2cqw; background: var(--ink); box-shadow: var(--shadow-2); }
+.genba-page .gp-pc-screen img { border-radius: .6cqw; }
+.genba-page .gp-pc::after { content: ""; display: block; height: 2.2cqw; margin: 0 -4cqw; border-radius: 0 0 1.6cqw 1.6cqw; background: var(--faint); }
+.genba-page .gp-phone { container-type: inline-size; }
+.genba-page .gp-phone-screen { padding: 3.6cqw; border-radius: 15cqw; background: var(--ink); box-shadow: var(--shadow-2); }
+.genba-page .gp-phone-screen img { border-radius: 11.4cqw; }
+
+/* ── 0 ヘッダー（ファーストビューの上に重ねる。スクロールしたら、うしろをぼかした白と細い下線） ── */
+.genba-page .gp-head { position: sticky; top: 0; z-index: 20; margin-bottom: calc(-1 * var(--head-h)); }
+.genba-page .gp-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(255 255 255 / 82%);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 -1px 0 var(--line2); }
+/* JS が動くときだけ、ページの先頭では透明にする（動かないときは、いつも白） */
+html.gp-js .genba-page .gp-head::before { opacity: 0; transition: opacity .3s ease-out; }
+html.gp-js .genba-page .gp-head.is-scrolled::before { opacity: 1; }
+.genba-page .gp-head .gp-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--head-h); }
+.genba-page .gp-brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; line-height: 1.3; }
+.genba-page .gp-word { font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.genba-page .gp-word span { color: var(--accent); }
+.genba-page .gp-by { color: var(--muted); font-family: var(--font-space-grotesk), sans-serif; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.genba-page .gp-head-nav { display: flex; align-items: center; gap: 10px; }
+.genba-page .gp-head-nav a { min-height: 44px; padding: 0 16px; font-size: 14px; }
+
+/* ── 1 ファーストビュー（ホワイトボードの方眼） ── */
+.genba-page .gp-hero { overflow-x: clip; padding: calc(var(--head-h) + 72px) 0 96px; background-color: var(--card);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: center -1px; }
+.genba-page .gp-hero .gp-grid { align-items: center; }
+.genba-page .gp-eyebrow { color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.genba-page .gp-h1 { margin-top: 14px; font-size: clamp(44px, 4vw, 58px); font-weight: 800; line-height: 1.22; letter-spacing: -.02em; }
+/* 1行ずつ（行の中では改行しない）。字の下が切れないよう、下に少しだけ余白を持たせる */
+.genba-page .gp-line { display: block; padding-bottom: .08em; margin-bottom: -.08em; }
+.genba-page .gp-line > span { display: inline-block; }
+/* 本物の「今日の予定」の札（.sd-chip）と同じ形 */
+.genba-page .gp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.genba-page .gp-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.3; }
+.genba-page .gp-chip b { font-weight: 600; }
+.genba-page .gp-lead { margin-top: 24px; font-size: 17px; line-height: 1.9; }
+.genba-page .gp-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.genba-page .gp-hero-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+/* 画面：パソコンを右の枠の外（画面の端）まで伸ばして切り、スマホをパソコンの左下に手前に重ねる */
+.genba-page .gp-hero-visual { min-width: 0; margin-right: calc(-1 * var(--bleed)); }
+.genba-page .gp-screens { --phone-w: 26%; position: relative; padding-bottom: 10%; }
+.genba-page .gp-hero-pc { width: 100%; max-width: 920px; margin-left: 10%; }
+.genba-page .gp-hero-phone { position: absolute; left: 0; bottom: 0; z-index: 1; width: var(--phone-w); max-width: 230px; }
+/* 但し書き：パソコンの台の 12px 下、右端は枠の端にそろえる。左はスマホの分だけ空ける（重ならない） */
+.genba-page .gp-shot-note { margin: 12px var(--bleed) 0 0; padding-left: calc(var(--phone-w) + 12px); color: var(--muted); font-size: 12px; line-height: 1.6; text-align: right; }
+
+/* ── 2 要点の帯（白地に上下の細い線。3列を左揃え） ── */
+.genba-page .gp-points { border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); background: var(--card); }
+.genba-page .gp-points ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); padding: 30px 0 32px; }
+.genba-page .gp-point-key { color: var(--accent); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.genba-page .gp-point-text { margin-top: 4px; font-size: 18px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* ── 3〜10 節（白と #F5F5F7 の面を交互に） ── */
+.genba-page .gp-sec { padding: 112px 0; }
+.genba-page .gp-sec-gray { background: var(--bg); }
+
+/* 3 悩み。締めの一文から線を下へ伸ばし、機能の節へつなぐ */
+.genba-page .gp-problems-sec { padding-bottom: 40px; }
+.genba-page .gp-problems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--gap); margin-top: 48px; }
+.genba-page .gp-problem { padding: 24px 28px 28px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-1); }
+.genba-page .gp-tool { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--bg);
+  color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.genba-page .gp-tool svg { flex: none; }
+.genba-page .gp-tool b { color: var(--ink); font-weight: 700; }
+.genba-page .gp-problem-text { margin-top: 14px; font-size: 18px; font-weight: 700; line-height: 1.7; }
+.genba-page .gp-bridge { position: relative; margin-top: 80px; padding-bottom: 56px; font-size: 30px; font-weight: 800; line-height: 1.5; letter-spacing: -.01em; text-align: center; }
+.genba-page .gp-bridge::after { content: ""; position: absolute; left: 50%; top: calc(100% - 40px); z-index: 1; width: 1px; height: 120px;
+  background: linear-gradient(var(--accent), rgb(0 113 227 / 0)); }
+
+/* 4 機能（文 5 列・見本 7 列を左右交互。見本はどれも同じ土台に載せる） */
+.genba-page .gp-features-sec { padding-top: 120px; }
+.genba-page .gp-features { display: grid; row-gap: 120px; margin-top: 72px; }
+.genba-page .gp-feature { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+.genba-page .gp-feature-text { min-width: 0; }
+.genba-page .gp-feature-text .gp-h3 { margin-top: 18px; }
+.genba-page .gp-feature-text .gp-body { max-width: 26em; margin-top: 18px; }
+.genba-page .gp-feature-wide .gp-feature-text .gp-body { max-width: none; }
+.genba-page .gp-feature-text .gp-link { margin-top: 10px; }
+/* 製品のタブの絵を添えた札 */
+.genba-page .gp-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 9px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent); font-size: 13px; font-weight: 700; line-height: 1.4; }
+.genba-page .gp-tab-icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* 見本の土台 */
+.genba-page .gp-stage { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 56px clamp(24px, 2.4vw, 60px); border-radius: 24px;
+  background-color: var(--stage);
+  background-image: linear-gradient(var(--stage-line) 1px, transparent 1px), linear-gradient(90deg, var(--stage-line) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: center; }
+.genba-page .gp-stage > .gb-embed { width: min(520px, 100%); border-radius: var(--r); box-shadow: var(--shadow-2); }
+.genba-page .gp-case-phone { width: 420px; max-width: 100%; }
+.genba-page .gp-stage-week { flex-direction: column; }
+.genba-page .gp-week-pc { width: 100%; max-width: 960px; }
+/* 「横にずらすと…」はスマホだけ */
+.genba-page .gp-week-hint { display: none; }
+/* 週の表：今日の列の色だけを別の画像で重ねる（位置は撮影のときに控えた %） */
+.genba-page .gp-week-img { position: relative; }
+/* 高さは表に合わせて伸ばす（撮影の切り抜きの端数で、下へ行くほどずれないように） */
+.genba-page .gp-pc-screen .gp-week-today { position: absolute; top: 0; height: 100%; border-radius: 0; }
+/*
+ * 拭き出しの幕（画面の枠と同じ黒）。ふだんは左端から右端まで切り落として見えない。
+ * 画像そのものを切らないのは、切られた画像は見えていないとみなされ、遅延読み込みが始まらないため
+ */
+.genba-page .gp-week-img::after { content: ""; position: absolute; inset: 0; background: var(--ink); clip-path: inset(0 0 0 100%); }
+
+/* 5 使う人ごとの場面 */
+.genba-page .gp-roles-sec { padding-bottom: 128px; }
+.genba-page .gp-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 48px; }
+.genba-page .gp-role { display: flex; flex-direction: column; padding: 28px 28px 16px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-1); }
+.genba-page .gp-role-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.genba-page .gp-when { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--bg);
+  color: var(--muted); font-size: 12px; font-weight: 600; }
+.genba-page .gp-role h3 { margin-top: 14px; font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -.01em; }
+.genba-page .gp-role-body { flex: 1 1 auto; margin-top: 12px; font-size: 15px; line-height: 1.9; text-wrap: pretty; }
+.genba-page .gp-role .gp-link { align-self: flex-start; margin-top: 8px; }
+
+/* 6 見本を触る帯（全幅の青。スマホの画面を帯の上の端からはみ出させ、下の端で切る） */
+.genba-page .gp-demo { position: relative; z-index: 1; background: var(--accent); color: #fff; clip-path: inset(-160px 0 0 0); }
+.genba-page .gp-demo .gp-in { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: var(--gap); }
+.genba-page .gp-demo-text { padding: 96px 0; }
+.genba-page .gp-demo-text .gp-body { max-width: 34em; margin-top: 20px; color: rgb(255 255 255 / 88%); }
+.genba-page .gp-demo-text .gp-btn-white { margin-top: 32px; }
+.genba-page .gp-demo-visual { position: relative; min-width: 0; }
+.genba-page .gp-demo-phone { position: absolute; top: -96px; left: 50%; width: 280px; margin-left: -140px; }
+
+/* 7 進め方（番号はここだけ） */
+.genba-page .gp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 48px; }
+.genba-page .gp-step { padding-top: 22px; border-top: 2px solid var(--ink); }
+.genba-page .gp-step-no { display: block; color: var(--accent); font-size: 15px; font-weight: 700; line-height: 1.5; }
+.genba-page .gp-step h3 { margin-top: 8px; font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -.01em; }
+.genba-page .gp-step p { margin-top: 10px; font-size: 15px; line-height: 1.9; text-wrap: pretty; }
+
+/* 8 費用（左に見出しと注記、右に料金の札） */
+.genba-page .gp-pricing { align-items: start; }
+/* 注記の字は、灰の面（#F5F5F7）に対してコントラスト 4.5:1 以上（#636366 で約 5.5:1）。定価の行は一段濃く */
+.genba-page .gp-price-notes { max-width: 30em; margin-top: 24px; color: #636366; font-size: 14px; line-height: 1.8; }
+.genba-page .gp-price-notes .gp-price-note-key { color: #3A3A3C; }
+.genba-page .gp-price-notes li + li { margin-top: 6px; }
+.genba-page .gp-price { min-width: 0; padding: 30px 36px 36px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-1); }
+.genba-page .gp-price-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.genba-page .gp-pill { padding: 3px 10px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
+.genba-page .gp-price dl { margin-top: 12px; }
+.genba-page .gp-price dt { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.genba-page .gp-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.genba-page .gp-price-months { padding-top: 18px; }
+/* 数字と、前後の小さい字（「月」「（定価）」）は、数字の下の線にそろえる */
+.genba-page .gp-fee { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.genba-page .gp-fee b { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.genba-page .gp-fee small { color: var(--muted); font-size: 13px; font-weight: 600; }
+.genba-page .gp-segs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 10px; margin-top: 12px; }
+.genba-page .gp-seg { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px 18px 18px; border-radius: 12px; background: var(--bg); }
+.genba-page .gp-seg-now { background: var(--accent-soft); }
+.genba-page .gp-seg-when { color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.genba-page .gp-seg-now .gp-seg-when { color: var(--accent); }
+.genba-page .gp-seg-arrow { align-self: center; color: var(--faint); font-size: 18px; line-height: 1; }
+
+/* 9 作っている人（本文の左端を 7 列目の線に） */
+.genba-page .gp-maker { align-items: start; }
+.genba-page .gp-maker-name { font-size: 18px; font-weight: 700; line-height: 1.7; }
+.genba-page .gp-maker-text .gp-body { max-width: 34em; margin-top: 14px; }
+
+/* 10 問い合わせ */
+.genba-page .gp-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 48px; }
+.genba-page .gp-way { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 28px 26px; border: 1px solid var(--card); border-radius: var(--r);
+  background: var(--card); color: var(--ink); box-shadow: var(--shadow-1); }
+.genba-page .gp-way-first { border-color: var(--accent); }
+.genba-page .gp-way-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.genba-page .gp-way h3 { font-size: 19px; font-weight: 800; line-height: 1.4; }
+.genba-page .gp-way p { font-size: 14px; line-height: 1.8; text-wrap: pretty; }
+.genba-page .gp-way .gp-way-value { color: var(--accent); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.genba-page .gp-contact-demo { margin-top: 32px; }
+
+/* ── 11 フッター ── */
+.genba-page .gp-foot { padding: 32px 0 48px; border-top: 1px solid var(--line2); line-height: 1.7; }
+.genba-page .gp-foot .gp-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; }
+.genba-page .gp-foot-by { font-size: 14px; font-weight: 600; }
+.genba-page .gp-foot-nav { display: flex; gap: 4px; margin-right: -10px; }
+.genba-page .gp-foot-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--muted); font-size: 14px; }
+@media (hover: hover) {
+  .genba-page .gp-foot-nav a:hover { color: var(--ink); }
+}
+.genba-page .gp-foot-note { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+
+/* ── 幅ごと ── */
+@media (min-width: 1024px) {
+  .genba-page .gp-hero-copy { grid-column: 1 / span 6; }
+  .genba-page .gp-hero-visual { grid-column: 7 / -1; }
+
+  .genba-page .gp-feature { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+  .genba-page .gp-feature > * { grid-row: 1; }
+  .genba-page .gp-feature > .gp-feature-text { grid-column: 1 / span 5; }
+  .genba-page .gp-feature > .gp-stage { grid-column: 6 / span 7; }
+  .genba-page .gp-feature:nth-child(even) > .gp-feature-text { grid-column: 8 / span 5; }
+  .genba-page .gp-feature:nth-child(even) > .gp-stage { grid-column: 1 / span 7; }
+  .genba-page .gp-feature-wide > .gp-feature-text { grid-column: 1 / span 6; }
+  .genba-page .gp-feature-wide > .gp-stage { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; padding: 56px; }
+
+  .genba-page .gp-demo .gp-in { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .genba-page .gp-demo-text { grid-column: 1 / span 7; }
+  .genba-page .gp-demo-visual { grid-column: 9 / span 4; }
+
+  .genba-page .gp-pricing-intro { grid-column: 1 / span 5; }
+  .genba-page .gp-price { grid-column: 7 / span 6; }
+
+  .genba-page .gp-maker > .gp-h2 { grid-column: 1 / span 5; }
+  .genba-page .gp-maker-text { grid-column: 7 / span 6; }
+}
+@media (min-width: 1200px) {
+  .genba-page .gp-hero-copy { grid-column: 1 / span 5; }
+  .genba-page .gp-hero-visual { grid-column: 6 / -1; }
+}
+@media (max-width: 1023px) {
+  .genba-page .gp-hero-visual { max-width: 860px; margin-top: 56px; }
+  .genba-page .gp-sec { padding: 96px 0; }
+  .genba-page .gp-h2 { font-size: 34px; }
+  .genba-page .gp-h3 { font-size: 26px; }
+  .genba-page .gp-problems-sec { padding-bottom: 36px; }
+  .genba-page .gp-features-sec { padding-top: 104px; }
+  .genba-page .gp-features { row-gap: 96px; margin-top: 56px; }
+  .genba-page .gp-stage { padding: 48px; }
+  .genba-page .gp-roles { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .genba-page .gp-price { max-width: 600px; margin-top: 40px; }
+  .genba-page .gp-maker-text { margin-top: 24px; }
+  .genba-page .gp-ways { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 767px) {
+  .genba-page { --gutter: 20px; --head-h: 60px; }
+  .genba-page .gp-brand { flex-direction: column; align-items: flex-start; gap: 0; }
+  .genba-page .gp-by { font-size: 11px; }
+  .genba-page .gp-head-contact { display: none; }
+
+  .genba-page .gp-hero { padding: calc(var(--head-h) + 40px) 0 56px; }
+  .genba-page .gp-eyebrow { font-size: 14px; }
+  /* 1行（7字）が 320px 幅に入る大きさ */
+  .genba-page .gp-h1 { font-size: clamp(32px, 9.6vw, 44px); }
+  .genba-page .gp-lead { font-size: 16px; }
+  .genba-page .gp-hero-cta { flex-direction: column; }
+  .genba-page .gp-hero-cta a { width: 100%; }
+  .genba-page .gp-hero-visual { margin-top: 40px; }
+  .genba-page .gp-screens { --phone-w: 38%; padding-bottom: 22%; }
+  .genba-page .gp-hero-pc { margin-left: 20%; }
+
+  .genba-page .gp-points ul { grid-template-columns: minmax(0, 1fr); padding: 8px 0; }
+  .genba-page .gp-points li { padding: 14px 0; }
+  .genba-page .gp-points li + li { border-top: 1px solid var(--line); }
+  .genba-page .gp-point-text { font-size: 17px; }
+
+  .genba-page .gp-sec { padding: 72px 0; }
+  /* 区切り1つ（H2 は11字まで・H3 は14字まで）が 320px 幅に入る大きさ */
+  .genba-page .gp-h2 { font-size: clamp(24px, 7.2vw, 28px); }
+  .genba-page .gp-h3 { font-size: clamp(20px, 6vw, 22px); }
+  .genba-page .gp-body { font-size: 15px; }
+
+  .genba-page .gp-problems-sec { padding-bottom: 28px; }
+  .genba-page .gp-problems { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; }
+  .genba-page .gp-problem { padding: 18px 20px 20px; }
+  .genba-page .gp-problem-text { margin-top: 10px; font-size: 16px; }
+  .genba-page .gp-bridge { margin-top: 48px; padding-bottom: 44px; font-size: 22px; }
+  .genba-page .gp-bridge::after { top: calc(100% - 28px); height: 84px; }
+
+  .genba-page .gp-features-sec { padding-top: 80px; }
+  .genba-page .gp-features { row-gap: 72px; margin-top: 40px; }
+  .genba-page .gp-feature { row-gap: 24px; }
+  .genba-page .gp-feature-text .gp-h3 { margin-top: 14px; }
+  .genba-page .gp-feature-text .gp-body { margin-top: 12px; }
+  /* スマホでは土台を画面の端まで広げ、見本の幅を取る。見本の影は弱めて土台の中に収め、土台の端はくっきり終わらせる */
+  .genba-page .gp-stage { margin: 0 calc(-1 * var(--gutter)); padding: 32px 12px; border-radius: 0; overflow: clip; }
+  .genba-page .gp-stage > .gb-embed, .genba-page .gp-stage .gp-phone-screen { box-shadow: 0 1px 2px rgb(16 32 64 / 6%), 0 8px 20px -6px rgb(16 32 64 / 16%); }
+  /*
+   * 週の表：パソコンの枠を外し、読める大きさ（幅 640px。2x の画像をそのまま使う）で横にずらせる枠に入れる。最初は左端（名前の列と月・火）。
+   * 今日の列の色と拭き出しの幕は、表と一緒に動く（どちらも表の幅に対する %）。幕の色は土台の色
+   */
+  .genba-page .gp-stage-week { align-items: stretch; }
+  .genba-page .gp-week-hint { display: block; margin: 0 4px 10px; color: #636366; font-size: 13px; line-height: 1.5; }
+  .genba-page .gp-week-pc .gp-pc-screen { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .genba-page .gp-week-pc::after { display: none; }
+  .genba-page .gp-week-scroll { overflow-x: auto; border-radius: 12px; background: var(--card); }
+  .genba-page .gp-week-img { width: 640px; }
+  .genba-page .gp-week-pc .gp-pc-screen img { border-radius: 0; }
+  .genba-page .gp-week-img::after { background: var(--stage); }
+
+  .genba-page .gp-roles-sec { padding-bottom: 112px; }
+  .genba-page .gp-roles { gap: 12px; margin-top: 32px; }
+  .genba-page .gp-role { padding: 22px 20px 12px; }
+  .genba-page .gp-role h3 { font-size: 20px; }
+
+  .genba-page .gp-demo .gp-in { display: flex; flex-direction: column; }
+  .genba-page .gp-demo-visual { order: -1; }
+  .genba-page .gp-demo-phone { position: static; width: 200px; margin: -72px auto 0; }
+  .genba-page .gp-demo-text { padding: 40px 0 64px; }
+  .genba-page .gp-demo-text .gp-btn-white { width: 100%; }
+
+  .genba-page .gp-steps { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 32px; }
+
+  .genba-page .gp-price { margin-top: 28px; padding: 22px 20px 24px; }
+  .genba-page .gp-fee b { font-size: 28px; }
+  .genba-page .gp-segs { grid-template-columns: minmax(0, 1fr); }
+  .genba-page .gp-seg-arrow { justify-self: center; rotate: 90deg; }
+
+  .genba-page .gp-ways { gap: 12px; margin-top: 32px; }
+  .genba-page .gp-way { padding: 22px 20px; }
+  .genba-page .gp-contact-demo { width: 100%; white-space: normal; text-align: center; }
+
+  .genba-page .gp-foot-nav { margin-left: -10px; margin-right: 0; }
+}
+
+/* ── 動き ──
+ * 動かすのは transform（translate・scale）・opacity・clip-path だけ（並びは動かさない）。
+ * 見えないところから始める指定は、<html> に gp-motion（motion.ts）が付いているときだけ。付いていなければ最初から全部見える。
+ * 言葉は2つ：置く（gp-place。上から少し縮んで置かれる）・現れる（gp-appear。16px 下から）。
+ * .gp-rv は自分が、.gp-rv-group は子が 70ms ずつ遅れて現れる。.gp-play は見本ごとの動き。どれも見えたときに1回だけ（GenbaMotion の is-in）。
+ * 現れる動きは translate、指したときの浮きは transform で動かす（別の指定なので、ぶつからない）。
+ */
+@keyframes gp-appear { from { opacity: 0; translate: 0 16px; } }
+@keyframes gp-place { from { opacity: 0; translate: 0 -8px; scale: .96; } }
+@keyframes gp-rise { from { translate: 0 110%; } }
+@keyframes gp-lift { from { opacity: 0; translate: 0 40px; } }
+@keyframes gp-grow { from { scale: 0 1; } }
+@keyframes gp-drop { from { opacity: 0; translate: 0 -10px; } }
+@keyframes gp-fade { from { opacity: 0; } }
+@keyframes gp-pulse { 40% { scale: 1.1; } }
+@keyframes gp-wipe { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
+
+/* ファーストビュー（読み込んだとき）：見出しが1行ずつ下から上がる → 色チップを置く。画面はパソコンが先、スマホが少し遅れて上がる */
+html.gp-motion .genba-page .gp-line { overflow: clip; }
+html.gp-motion .genba-page .gp-line > span { animation: gp-rise 800ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(120ms + var(--i) * 110ms); }
+html.gp-motion .genba-page .gp-hero :is(.gp-eyebrow, .gp-lead, .gp-hero-cta, .gp-hero-note) { animation: gp-appear var(--appear) both; }
+html.gp-motion .genba-page .gp-hero .gp-lead { animation-delay: 420ms; }
+html.gp-motion .genba-page .gp-hero .gp-hero-cta { animation-delay: 490ms; }
+html.gp-motion .genba-page .gp-hero .gp-hero-note { animation-delay: 560ms; }
+html.gp-motion .genba-page .gp-chip { animation: gp-place var(--place) both; animation-delay: calc(380ms + var(--i) * 120ms); }
+html.gp-motion .genba-page .gp-hero-pc { animation: gp-lift 1000ms cubic-bezier(.22, 1, .36, 1) 200ms both; }
+html.gp-motion .genba-page .gp-hero-phone { animation: gp-lift 1000ms cubic-bezier(.22, 1, .36, 1) 420ms both; }
+html.gp-motion .genba-page .gp-shot-note { animation: gp-fade 600ms ease-out 900ms both; }
+
+/* 現れる */
+html.gp-motion .genba-page .gp-rv:not(.is-in),
+html.gp-motion .genba-page .gp-rv-group:not(.is-in) > * { opacity: 0; }
+html.gp-motion .genba-page .gp-rv.is-in { animation: gp-appear var(--appear) both; }
+html.gp-motion .genba-page .gp-rv-group.is-in > * { animation: gp-appear var(--appear) both; animation-delay: calc(var(--n, 0) * 70ms); }
+.genba-page .gp-rv-group > :nth-child(2) { --n: 1; }
+.genba-page .gp-rv-group > :nth-child(3) { --n: 2; }
+.genba-page .gp-rv-group > :nth-child(4) { --n: 3; }
+.genba-page .gp-rv-group > :nth-child(5) { --n: 4; }
+
+/* 今日の予定：札を時刻の順に置く */
+html.gp-motion .genba-page .gp-play-today:not(.is-in) .sd-chip { opacity: 0; }
+html.gp-motion .genba-page .gp-play-today.is-in .sd-chip { animation: gp-place var(--place) both; animation-delay: calc(250ms + var(--i) * 60ms); }
+/* 見積中：行が上から順に現れ、そのあと「今日まで」が1回だけ脈打つ */
+html.gp-motion .genba-page .gp-play-quotes:not(.is-in) .trow { opacity: 0; }
+html.gp-motion .genba-page .gp-play-quotes.is-in .trow { animation: gp-appear var(--appear) both; animation-delay: calc(250ms + var(--i) * 70ms); }
+html.gp-motion .genba-page .gp-play-quotes.is-in .due-today { animation: gp-pulse 640ms ease-in-out 1250ms both; }
+/* 工事中：線が 0 から伸びる → 予定の印が落ちる → 遅れている現場だけ灰から橙・赤に → 「16% 遅れ」が最後に出る */
+html.gp-motion .genba-page .gp-play-works :is(.bar-fill, .bar-tone) { transform-origin: left center; }
+html.gp-motion .genba-page .gp-play-works:not(.is-in) :is(.bar-fill, .bar-tone) { scale: 0 1; }
+html.gp-motion .genba-page .gp-play-works:not(.is-in) :is(.plan, .bar-tone, .bar-num, .urge) { opacity: 0; }
+html.gp-motion .genba-page .gp-play-works.is-in .bar-fill { animation: gp-grow 900ms cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(100ms + var(--i) * 120ms); }
+html.gp-motion .genba-page .gp-play-works.is-in .bar-tone { animation: gp-grow 900ms cubic-bezier(.3, .7, .2, 1) both, gp-fade 450ms ease-out both;
+  animation-delay: calc(100ms + var(--i) * 120ms), calc(1400ms + var(--i) * 120ms); }
+html.gp-motion .genba-page .gp-play-works.is-in .plan { animation: gp-drop var(--place) both; animation-delay: calc(1000ms + var(--i) * 120ms); }
+html.gp-motion .genba-page .gp-play-works.is-in .bar-num { animation: gp-fade 450ms ease-out both; animation-delay: calc(1400ms + var(--i) * 120ms); }
+html.gp-motion .genba-page .gp-play-works.is-in .urge { animation: gp-fade 450ms ease-out both; animation-delay: calc(1800ms + var(--i) * 120ms); }
+/* 週の表：幕を左から右へ1回だけ引いて表を出し（拭き出し）、そのあと今日の列に色が入る */
+html.gp-motion .genba-page .gp-play-week:not(.is-in) .gp-week-img::after { clip-path: inset(0); }
+html.gp-motion .genba-page .gp-play-week:not(.is-in) .gp-week-today { opacity: 0; }
+html.gp-motion .genba-page .gp-play-week.is-in .gp-week-img::after { animation: gp-wipe 1100ms cubic-bezier(.65, 0, .25, 1) 150ms both; }
+html.gp-motion .genba-page .gp-play-week.is-in .gp-week-today { animation: gp-fade 600ms ease-out 1300ms both; }
+
+/* 指したとき：押せるカードは 2px 浮いて影が少し強くなる（影は重ねた面の濃さで替える）。「›」は右へ 3px */
+.genba-page a.gp-way { transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+.genba-page a.gp-way::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; box-shadow: var(--shadow-1-hover); opacity: 0;
+  transition: opacity .25s ease-out; pointer-events: none; }
+.genba-page .gp-arr { transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) {
+  .genba-page a.gp-way:hover { border-color: var(--line2); transform: translateY(-2px); }
+  .genba-page a.gp-way:hover::after { opacity: 1; }
+  .genba-page a:hover > .gp-arr { transform: translateX(3px); }
+}
+
+/* 動きを減らす設定：すべて止める（gp-motion も付かないので、最初から全部見える） */
+@media (prefers-reduced-motion: reduce) {
+  .genba-page *, .genba-page *::before, .genba-page *::after { animation: none !important; transition: none !important; }
+  .genba-page a.gp-way:hover, .genba-page a:hover > .gp-arr { transform: none; }
+}
+/* 印刷：まだ現れていないものも出す */
+@media print {
+  .genba-page *, .genba-page *::before, .genba-page *::after { animation: none !important; transition: none !important; }
+  html.gp-motion .genba-page :is(.gp-rv, .gp-rv-group > *, .sd-chip, .trow, .plan, .bar-tone, .bar-num, .urge, .gp-week-today) { opacity: 1 !important; }
+  html.gp-motion .genba-page :is(.bar-fill, .bar-tone) { scale: none !important; }
+  html.gp-motion .genba-page .gp-week-img::after { display: none !important; }
+}

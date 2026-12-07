@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next"
 import { Shippori_Mincho, Space_Grotesk } from "next/font/google"
 import ClarityAnalytics from "./components/ClarityAnalytics"
+import LinkBeacon from "./components/LinkBeacon"
+import { LINK_CODE_SCRIPT } from "./components/linkTracking"
 import "./globals.css"
 
 const SITE_URL = "https://kizashiatelier.com"
@@ -140,8 +142,11 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${spaceGrotesk.variable} ${shipporiMincho.variable}`}>
+    // 現場ボードの紹介ページ（app/genba/motion.ts）は、描画より前に <html> へ動きの印のクラスを足す。その差を hydration で咎めない
+    <html lang="ja" className={`${spaceGrotesk.variable} ${shipporiMincho.variable}`} suppressHydrationWarning>
       <head>
+        {/* ご案内メールのリンクの ?c= を、描画より前に URL から外す（中身は固定の文字列。linkTracking.ts） */}
+        <script dangerouslySetInnerHTML={{ __html: LINK_CODE_SCRIPT }} />
         {/* Brush calligraphy face for the Intro 兆 (sampled into particles). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -156,6 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         {children}
+        <LinkBeacon />
         <ClarityAnalytics />
       </body>
     </html>

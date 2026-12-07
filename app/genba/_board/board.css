@@ -1,0 +1,648 @@
+/*
+ * 見本の画面（/genba/demo）の見た目。本物の現場ボードの見た目から、見本で使うまとまりだけを写したもの。並び順と宣言は本物どおり。
+ * 変えたのは次だけ：
+ *   - すべての選択子の頭に .gb-app を足し、見本の画面の中だけに効くようにした（入れ子は使わない。tests/genbaDemo.test.mjs が確かめる）
+ *   - :root・html・body → .gb-app、* → .gb-app *、html,body の背景は #F5F5F7 を直に書く（.gb-app の外なので変数が届かない）
+ *   - .outline に outline:0（Tailwind が文字列 "outline" から同じ名前のクラスを作るため）
+ * 頭のまとまりはサイト全体（app/globals.css）の決まりを打ち消すもの、最後のまとまりは見本の画面だけのもの。
+ */
+
+/* ── サイト全体の決まりを打ち消す（app/globals.css の行番号） ── */
+/* 明るい表示。行の高さはブラウザの初期値（Tailwind の土台が 1.5 にするため） */
+.gb-app{color-scheme:light;line-height:normal}
+/* :23 フォーカスの枠（金）→ 本物の青。:24 文字選択（金）→ ブラウザの初期の色 */
+.gb-app :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gb-app ::selection{background:Highlight;color:HighlightText}
+/* :26 見出しの折り返し */
+.gb-app h1,.gb-app h2{overflow-wrap:normal}
+/* :20 押せないボタンを薄くする・:22 色の移り変わり（本物はどちらも無い。薄くするボタンは本物の :disabled の行が決める） */
+.gb-app button:disabled{opacity:1;cursor:pointer}
+.gb-app button,.gb-app a{transition:none}
+/* :21 押した瞬間に金色 → 押しても普段の色のまま。色を持たないボタン（行・カードを開く）は親の色、色を持つボタンは本物の色 */
+.gb-app button:not(:disabled):active,.gb-app a:active{color:inherit}
+.gb-app .s-item:not(:disabled):active{color:var(--muted)}
+.gb-app .s-item.on:not(:disabled):active{color:var(--ink)}
+.gb-app .d-close:not(:disabled):active{color:var(--accent)}
+.gb-app .seg button:not(:disabled):active{color:var(--ink)}
+.gb-app .seg button.on:not(:disabled):active{color:#fff}
+.gb-app .subtab:not(:disabled):active{color:var(--muted)}
+.gb-app .subtab.on:not(:disabled):active{color:var(--ink)}
+.gb-app .wk button:not(:disabled):active{color:var(--muted)}
+.gb-app .wk button.on:not(:disabled):active{color:var(--ink)}
+.gb-app .bottomnav button:not(:disabled):active{color:var(--muted)}
+.gb-app .bottomnav button.on:not(:disabled):active{color:var(--accent)}
+.gb-app .s-add:not(:disabled):active{color:var(--muted)}
+.gb-app .ghost-btn:not(:disabled):active{color:var(--ink)}
+.gb-app .primary:not(:disabled):active{color:#fff}
+.gb-app .sec:not(:disabled):active{color:var(--ink)}
+.gb-app .chip:not(:disabled):active{color:var(--muted)}
+.gb-app .chip.on:not(:disabled):active{color:#fff}
+.gb-app .link-btn:not(:disabled):active{color:var(--accent)}
+.gb-app .danger-link:not(:disabled):active{color:var(--muted)}
+.gb-app .danger-btn:not(:disabled):active{color:#fff}
+.gb-app .whosw button:not(:disabled):active{color:var(--muted)}
+.gb-app .whosw button.on:not(:disabled):active{color:var(--ink)}
+.gb-app .rbtn:not(:disabled):active{color:#fff}
+.gb-app .rbtn-lost:not(:disabled):active,.gb-app .rbtn-plan:not(:disabled):active{color:#3A3A3C}
+.gb-app .sd-step:not(:disabled):active{color:var(--ink)}
+.gb-app .sd-week button:not(:disabled):active{color:#3A3A3C}
+.gb-app .sd-week button.on:not(:disabled):active{color:#fff}
+.gb-app .sd-fab:not(:disabled):active{color:#fff}
+.gb-app .sd-kind:not(:disabled):active{color:var(--muted)}
+.gb-app .sd-switch:not(:disabled):active{color:var(--ink)}
+/* マウスで押している間は、本物と同じく指したときの色のまま */
+@media (hover:hover){
+  .gb-app .s-add:not(:disabled):active{color:var(--accent)}
+  .gb-app .danger-link:not(:disabled):active{color:var(--crit)}
+}
+@media(max-width:859px){
+  .gb-app .subtab.sd-sp-on:not(:disabled):active{color:var(--ink)}
+}
+/* :329-331 動きを減らす設定で消える動きを、本物の長さに戻す（本物はこの設定でも動く） */
+@media (prefers-reduced-motion:reduce){
+  .gb-app .scrim{transition-duration:.2s !important}
+  .gb-app .drawer{transition-duration:.28s !important}
+  .gb-app .sw,.gb-app .sw i,.gb-app :is(.rbtn,.chip,.link-btn,.danger-btn,.ghost-btn,.primary,.sec){transition-duration:.15s !important}
+}
+/* :153-163 解析の同意の帯を、本物の明るい見た目に */
+body:has(.gb-app) .analytics-consent{border-top:1px solid #E5E5EA;background:rgb(255 255 255 / 96%);color:#1D1D1F;
+  font-family:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue","Hiragino Kaku Gothic ProN",sans-serif}
+body:has(.gb-app) .analytics-consent span{color:#86868B}
+body:has(.gb-app) .analytics-consent a{border-bottom-color:#C1C1C6}
+body:has(.gb-app) .analytics-consent a:hover,body:has(.gb-app) .analytics-consent a:active{color:#0071E3}
+body:has(.gb-app) .analytics-consent :focus-visible{outline-color:#0071E3;outline-offset:2px}
+body:has(.gb-app) .analytics-consent-actions button{border:1px solid #E5E5EA;border-radius:10px;background:#FFFFFF;color:#1D1D1F;font-weight:600}
+body:has(.gb-app) .analytics-consent-actions button:hover{border-color:#1D1D1F}
+body:has(.gb-app) .analytics-consent-actions button:active{color:#1D1D1F}
+body:has(.gb-app) .analytics-consent-actions .consent-primary,
+body:has(.gb-app) .analytics-consent-actions .consent-primary:hover{border-color:#1D1D1F;background:#1D1D1F;color:#fff}
+body:has(.gb-app) .analytics-consent-actions .consent-primary:active{color:#fff}
+
+/* ── 色と土台 ── */
+.gb-app{
+  --bg:#F5F5F7; --card:#FFFFFF; --panel:#F5F5F7; --side:#FBFBFD;
+  --ink:#1D1D1F; --muted:#86868B; --faint:#C1C1C6;
+  --line:#EDEDF0; --line2:#E5E5EA;
+  --accent:#0071E3; --accent-soft:#E8F1FD; --warn:#B25000; --crit:#D70015;
+  --r:16px;
+}
+.gb-app *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 素早く2回押しても拡大しない（ボタンの連打を拡大と取り違えない）。指2本での拡大と、スクロールはそのまま */
+.gb-app{touch-action:manipulation}
+html:has(.gb-app), body:has(.gb-app){background:#F5F5F7;height:100%}
+.gb-app{font-family:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue","Hiragino Kaku Gothic ProN",sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+.gb-app button{font-family:inherit;cursor:pointer}
+.gb-app .tabnum{font-variant-numeric:tabular-nums}
+
+/* ── 画面の枠・左のメニュー・カード ── */
+/* 高さは、ブラウザの下のバーを除いた見えている高さ（100dvh）。100vh だと Safari でバーの裏に下のタブが隠れる */
+.gb-app .shell{display:flex;height:100vh;height:100dvh;overflow:hidden}
+.gb-app .sidebar{width:236px;flex:0 0 236px;background:var(--side);border-right:1px solid var(--line2);display:flex;flex-direction:column;padding:22px 14px}
+.gb-app .s-brand{font-size:19px;font-weight:600;letter-spacing:-.02em;padding:6px 10px 22px}
+.gb-app .s-brand span{color:var(--accent)}
+.gb-app .s-nav{display:flex;flex-direction:column;gap:3px}
+.gb-app .s-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;font-size:14px;font-weight:500;color:var(--muted);background:none;border:none;text-align:left;width:100%}
+@media (hover:hover){.gb-app .s-item:hover{background:#F0F0F3}}
+.gb-app .s-item.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.gb-app .s-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.gb-app .s-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line2)}
+.gb-app .s-user{display:flex;align-items:center;gap:11px;padding:8px 10px}
+.gb-app .s-uav{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 auto}
+.gb-app .s-user b{font-size:13px;font-weight:600;display:block}
+.gb-app .s-user small{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+.gb-app .s-logout{font-size:12px;color:var(--muted);background:none;border:none;padding:8px 10px;font-weight:500}
+@media (hover:hover){.gb-app .s-logout:hover{color:var(--crit)}}
+.gb-app .main{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;background:var(--bg)}
+.gb-app .wrap{max-width:1080px;margin:0 auto;padding:32px 32px 60px}
+.gb-app .wrap-wide{max-width:none}
+.gb-app .mtop{display:none}
+.gb-app .bottomnav{display:none}
+
+.gb-app .h{font-size:28px;font-weight:600;letter-spacing:-.025em;margin-top:6px}
+.gb-app .card{background:var(--card);border-radius:var(--r);padding:20px 22px;transition:transform .12s,box-shadow .15s;border:1px solid transparent;text-align:left;width:100%}
+@media (hover:hover){.gb-app .card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}}
+.gb-app .card:active{transform:scale(.99)}
+.gb-app .card-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.gb-app .pn{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.45}
+.gb-app .prop{font-size:12px;font-weight:600;color:var(--muted);line-height:1.4;margin-bottom:2px}
+.gb-app .big{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.gb-app .sub{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.gb-app .sub .who{font-size:12px;color:var(--muted);font-weight:500}
+.gb-app .state{font-size:11px;font-weight:600;letter-spacing:.03em}
+.gb-app .bar{position:relative;height:4px;background:var(--line2);border-radius:2px;margin-top:18px}
+.gb-app .bar i{position:absolute;height:4px;border-radius:2px;left:0;top:0}
+.gb-app .plan{position:absolute;top:-3px;width:2px;height:10px;background:var(--ink);border-radius:1px}
+.gb-app .tag{font-size:12px;font-weight:500;color:var(--muted);margin-top:14px}
+
+/* ── ドロワー ── */
+.gb-app .scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.gb-app .scrim.on{opacity:1;pointer-events:auto}
+/*
+ * ドロワーは流れない入れ物（帯＋流れる枠 .drawer-body の縦並び）。流れるのは .drawer-body で、中身が替わるたびに作り直す（DemoApp.tsx の bodyKey）。
+ * 端まで送っても、後ろの画面ごと跳ねない（overscroll-behavior。iPhone で跳ねたあと、しばらくスクロールを受けなくなるため）
+ */
+.gb-app .drawer{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:460px;max-width:92vw;background:var(--panel);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:41;display:flex;flex-direction:column;overflow:hidden;box-shadow:-8px 0 30px rgba(0,0,0,.1)}
+.gb-app .drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html:has(.gb-app .drawer.on){overscroll-behavior:none}
+.gb-app .drawer.on{transform:none}
+.gb-app .d-pad{padding:24px 24px 40px}
+.gb-app .d-close{background:none;border:none;font-size:15px;color:var(--accent);font-weight:500;margin-bottom:16px}
+.gb-app .d-hero{background:var(--card);border-radius:var(--r);padding:22px}
+.gb-app .d-title{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.3;margin-top:6px}
+.gb-app .d-meta{font-size:12px;color:var(--muted);font-weight:500;margin-top:10px}
+.gb-app .d-pct{display:flex;align-items:flex-end;justify-content:space-between;margin-top:24px}
+.gb-app .d-pct .n{font-size:52px;font-weight:600;letter-spacing:-.04em;line-height:.9}
+.gb-app .d-pct .rr{text-align:right;font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1.9}
+.gb-app .kv{background:var(--card);border-radius:var(--r);padding:4px 22px;margin-top:12px}
+.gb-app .kv-row{display:flex;justify-content:space-between;font-size:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.gb-app .kv-row:last-child{border-bottom:none}
+.gb-app .kv-row .k{color:var(--muted)} .gb-app .kv-row .v{font-weight:600}
+.gb-app .kt{background:var(--card);border-radius:var(--r);padding:22px;margin-top:12px}
+.gb-app .kt-lab{font-size:11px;color:var(--muted);letter-spacing:.09em;font-weight:600;margin-bottom:20px}
+.gb-app .step{margin-bottom:22px}
+.gb-app .step:last-child{margin-bottom:0}
+.gb-app .step-h{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:11px}
+.gb-app .step.sel{background:var(--panel);margin:0 -22px 22px;padding:18px 22px}
+.gb-app .seg{display:flex;gap:2px;margin-top:18px;background:#DEDEE3;border-radius:10px;padding:2px}
+.gb-app .seg button{flex:1;padding:11px 0;font-size:13px;font-weight:600;color:var(--ink);background:var(--card);border:none;border-radius:8px}
+.gb-app .seg button.on{background:var(--ink);color:#fff}
+.gb-app .note{font-size:12px;color:var(--muted);padding:16px 6px;line-height:1.7}
+
+/* ── 一覧の見出しとタブ ── */
+.gb-app .schead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-top:22px}
+.gb-app .subtabs{display:flex;gap:22px}
+.gb-app .subtab{font-size:14px;font-weight:500;color:var(--muted);padding-bottom:11px;border:none;background:none;border-bottom:2px solid transparent}
+.gb-app .subtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.gb-app .wk{display:flex;gap:2px;background:#EDEDF0;border-radius:9px;padding:2px}
+.gb-app .wk button{padding:7px 14px;font-size:12px;font-weight:500;color:var(--muted);border:none;background:none;border-radius:7px}
+.gb-app .wk button.on{color:var(--ink);font-weight:600;background:var(--card)}
+.gb-app .sched{background:var(--card);border-radius:var(--r);padding:6px 20px 12px;margin-top:14px;overflow-x:auto}
+.gb-app .grid-h,.gb-app .grid-r{display:grid;align-items:center}
+.gb-app .grid-h{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.gb-app .grid-r{padding:15px 0;border-bottom:1px solid #F2F2F5}
+.gb-app .grid-r:last-child{border-bottom:none}
+.gb-app .dcell{text-align:center}
+.gb-app .dcell .wd{font-size:10px;font-weight:600;color:var(--muted)}
+.gb-app .dcell .dd{font-size:14px;font-weight:600;margin-top:3px}
+.gb-app .dcell.we .wd,.gb-app .dcell.we .dd{color:var(--faint)}
+.gb-app .today .dd{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;margin:1px auto 0}
+.gb-app .rowlab{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.gb-app .rowlab small{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+.gb-app .seg-bar{height:28px;border-radius:7px;display:flex;align-items:center;padding-left:12px;overflow:hidden}
+.gb-app .seg-bar span{font-size:12px;font-weight:500;color:#fff;white-space:nowrap}
+.gb-app .fill{background:var(--ink)} .gb-app .fillw{background:var(--warn)}
+.gb-app .outline{border:1.5px solid var(--ink);background:none;outline:0}
+.gb-app .outline span{color:var(--ink);font-weight:600;font-size:11px}
+.gb-app .dot{width:6px;height:6px;border-radius:50%;background:var(--crit)}
+.gb-app .legend{display:flex;gap:16px;flex-wrap:wrap;padding:16px 4px 0}
+.gb-app .legend div{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-weight:500}
+.gb-app .lg{width:16px;height:8px;border-radius:3px}
+
+@media(max-width:859px){
+  .gb-app .shell{flex-direction:column}
+  .gb-app .sidebar{display:none}
+  .gb-app .mtop{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--card);border-bottom:1px solid var(--line2)}
+  .gb-app .mtop .brand{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .gb-app .mtop .brand span{color:var(--accent)}
+  .gb-app .mt-user{display:flex;align-items:center;gap:8px}
+  .gb-app .mt-user small{font-size:12px;color:var(--muted);font-weight:500}
+  .gb-app .mt-av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+  .gb-app .wrap{padding:18px 14px 30px}
+  .gb-app .h{font-size:24px}
+  .gb-app .drawer{width:100%;max-width:100%}
+  .gb-app .bottomnav{display:flex;background:var(--card);border-top:1px solid var(--line2);padding:8px 0 max(22px,env(safe-area-inset-bottom))}
+  .gb-app .bottomnav button{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}
+  .gb-app .bottomnav button.on{color:var(--accent)}
+  .gb-app .bottomnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .gb-app .bottomnav small{font-size:10px;font-weight:600}
+}
+
+/* ── 見積・書類・メモ・状態 ── */
+/* ===== 追加: 見積依頼登録・書類・メモ・ステータス ===== */
+.gb-app .s-add{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;
+  padding:11px 12px;border:1px dashed var(--line2);border-radius:11px;background:none;
+  font-size:13px;font-weight:600;color:var(--muted);width:100%;
+}
+@media (hover:hover){.gb-app .s-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}}
+
+.gb-app .board-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.gb-app .ghost-btn{
+  padding:9px 15px;border:1px solid var(--line2);border-radius:10px;background:var(--card);
+  font-size:13px;font-weight:600;color:var(--ink);
+}
+@media (hover:hover){.gb-app .ghost-btn:hover{border-color:var(--ink)}}
+
+.gb-app .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+
+.gb-app .stat-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.gb-app .s-requested{background:#FFF1E6;color:#9A4B00}
+.gb-app .s-survey{background:#EEF1F5;color:#4A5568}
+.gb-app .s-quoting{background:#EEF1F5;color:#4A5568}
+.gb-app .s-maker_wait{background:#EEF1F5;color:#4A5568}
+.gb-app .s-ready{background:#FDECEC;color:#B3261E}
+.gb-app .s-submitted{background:#E8F1FD;color:#0059B3}
+.gb-app .s-requote{background:#FFF1E6;color:#9A4B00}
+.gb-app .s-won{background:#E6F4EA;color:#1F6B3B}
+.gb-app .s-lost{background:#F2F2F4;color:#86868B}
+.gb-app .s-in_progress{background:#EEF1F5;color:#1D1D1F}
+.gb-app .s-done{background:#F2F2F4;color:#86868B}
+
+.gb-app .d-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.gb-app .kv-row.col{display:block}
+.gb-app .kv-row.col .k{display:block;margin-bottom:6px}
+.gb-app .v-body{font-size:13.5px;line-height:1.8;color:var(--ink)}
+
+.gb-app .act{background:var(--card);border-radius:var(--r);padding:20px 22px;margin-top:12px}
+.gb-app .act-t{font-size:14px;font-weight:600;margin-bottom:14px}
+.gb-app .act-n{font-size:12px;color:var(--muted);margin-top:11px;line-height:1.7}
+.gb-app .act-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.gb-app .primary{
+  width:100%;padding:14px;background:var(--ink);color:#fff;border:none;border-radius:11px;
+  font-size:15px;font-weight:600;
+}
+.gb-app .primary:disabled{opacity:.35}
+.gb-app .sec{
+  width:100%;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:11px;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+}
+@media (hover:hover){.gb-app .sec:hover{border-color:var(--ink)}}
+.gb-app .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.gb-app .empty{font-size:12.5px;color:var(--muted)}
+.gb-app .frow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.gb-app .frow:last-of-type{border-bottom:none}
+.gb-app .fkind{font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.gb-app .k-request{background:#FFF1E6;color:#9A4B00}
+.gb-app .k-quote{background:#E8F1FD;color:#0059B3}
+.gb-app .k-other{background:#F2F2F4;color:#86868B}
+.gb-app .fname{flex:1;min-width:0;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb-app .fname small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+.gb-app .x{background:none;border:none;color:var(--muted);font-size:18px;line-height:1;padding:4px 6px}
+@media (hover:hover){.gb-app .x:hover{color:var(--crit)}}
+
+.gb-app .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.gb-app .thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:var(--panel);display:block}
+.gb-app .ph{
+  aspect-ratio:3/4;border-radius:9px;background:var(--panel);display:flex;align-items:center;
+  justify-content:center;font-size:10px;color:var(--muted);padding:6px;text-align:center;
+}
+
+/* ── 小さい見出し ── */
+.gb-app .up-h{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+
+/* ── 入力欄 ── */
+.gb-app .form{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.gb-app .fl label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.gb-app .fl input,.gb-app .fl textarea{
+  width:100%;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;
+  font-family:inherit;font-size:14px;color:var(--ink);background:var(--card);
+}
+.gb-app .fl textarea{line-height:1.75;resize:vertical}
+.gb-app .fl input:focus,.gb-app .fl textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gb-app .chips{display:flex;gap:7px;flex-wrap:wrap}
+.gb-app .chip{
+  padding:8px 15px;border:1px solid var(--line2);border-radius:9px;background:var(--card);
+  font-size:13px;font-weight:600;color:var(--muted);
+}
+.gb-app .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.gb-app .empty-list{margin-top:26px;font-size:13.5px;color:var(--muted)}
+
+/* 通知バナー */
+.gb-app .banner{
+  display:flex;flex-direction:column;gap:4px;padding:14px 20px;
+  border-bottom:1px solid var(--line2);
+}
+.gb-app .banner b{font-size:13.5px;font-weight:600}
+.gb-app .banner span{font-size:12.5px;line-height:1.7}
+.gb-app .banner-crit{background:#FDECEC;color:#8E1C16}
+.gb-app .banner-warn{background:#FFF4E5;color:#8A4300}
+/* ドロワーを開いているあいだの帯。流れる枠の上に置くので、中を下へ送っても頭に留まる */
+.gb-app .drawer>.banners{flex:none;z-index:1}
+/* 一覧から段階を動かしたあとの「元に戻す」 */
+.gb-app .banner-undo{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;background:var(--card);color:var(--ink)}
+.gb-app .banner-undo .link-btn{flex:0 0 auto}
+
+/* ファイルの削除確認 */
+.gb-app .confirm{display:flex;gap:6px;flex:0 0 auto}
+.gb-app .confirm .del{
+  padding:6px 11px;border:none;border-radius:7px;background:var(--crit);color:#fff;
+  font-size:12px;font-weight:600;
+}
+.gb-app .confirm .cancel{
+  padding:6px 11px;border:1px solid var(--line2);border-radius:7px;background:var(--card);
+  font-size:12px;font-weight:600;color:var(--muted);
+}
+.gb-app .ferr{
+  margin-top:12px;padding:10px 12px;background:#FDECEC;border-radius:9px;
+  font-size:12.5px;line-height:1.7;color:#8E1C16;
+}
+
+/* ── スイッチ ── */
+.gb-app .sw{
+  width:38px;height:23px;border-radius:12px;background:#D5D5DA;position:relative;flex:0 0 auto;
+  transition:background .15s;
+}
+.gb-app .sw.on{background:var(--ink)}
+.gb-app .sw i{
+  position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;
+  transition:transform .15s;
+}
+.gb-app .sw.on i{transform:translateX(15px)}
+
+/* ── 案件情報 ── */
+/* 案件情報の編集 */
+.gb-app .kv-head{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 4px 10px}
+.gb-app .link-btn{background:none;border:none;font-size:12.5px;font-weight:600;color:var(--accent);padding:0}
+@media (hover:hover){.gb-app .link-btn:hover{text-decoration:underline}}
+
+/* 確認ポップアップ */
+.gb-app .modal-scrim{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.gb-app .modal{
+  background:var(--card);border-radius:16px;padding:24px;width:100%;max-width:360px;
+  box-shadow:0 12px 40px rgba(0,0,0,.2);
+}
+.gb-app .modal-t{font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px}
+.gb-app .modal-b{font-size:13.5px;line-height:1.8;color:var(--muted);margin-bottom:20px}
+.gb-app .err-detail{
+  font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6;
+  font-family:ui-monospace,SFMono-Regular,monospace;word-break:break-all;
+}
+
+/* 案件の削除（誤操作しにくい位置と見た目にする） */
+.gb-app .danger-zone{margin-top:24px;padding-top:20px;border-top:1px solid var(--line2);text-align:center}
+.gb-app .danger-link{
+  background:none;border:none;font-size:13px;font-weight:600;color:var(--muted);
+  padding:8px 12px;border-radius:8px;
+}
+@media (hover:hover){.gb-app .danger-link:hover{color:var(--crit);background:#FDECEC}}
+.gb-app .danger-btn{
+  width:100%;padding:14px;background:var(--crit);color:#fff;border:none;border-radius:11px;
+  font-size:15px;font-weight:600;
+}
+
+/* 起動中・起動失敗 */
+.gb-app .boot{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  font-size:14px;font-weight:500;color:var(--muted);text-align:center;line-height:1.8}
+
+/* ── 保存の合図・税込 ── */
+/* 保存の合図・税込の添え字 */
+.gb-app .saved{font-size:10px;font-weight:600;color:var(--accent);margin-left:8px;letter-spacing:0}
+.gb-app .tax{font-size:11px;color:var(--muted);font-weight:500}
+
+/* 書類の注意書き・工種の予定の説明 */
+.gb-app .file-note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:12px;font-weight:500}
+.gb-app .step-note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-bottom:18px;font-weight:500}
+
+/* 日付を2つ並べる（はみ出さないよう、縮小の連鎖を全段で許可する） */
+.gb-app .date-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gb-app .date-two>.fl{min-width:0}
+.gb-app .fl input[type="date"]{-webkit-appearance:none;appearance:none;min-width:0;min-height:44px}
+
+.gb-app .sec:disabled{opacity:.35;cursor:not-allowed}
+
+/* スケジュール */
+.gb-app .sched-empty{padding:28px 4px;font-size:13px;color:var(--muted);line-height:1.8;font-weight:500}
+.gb-app .sched-note{font-size:11.5px;color:var(--muted);padding:10px 4px 0;line-height:1.7;font-weight:500}
+
+/* 無効にした社員の行 */
+.gb-app .frow.off{opacity:.55}
+
+/* ── 全体／担当者の切り替え・TOP・一覧 ── */
+/* 全体／担当者の切り替え */
+.gb-app .head-r{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.gb-app .whosw{display:flex;flex-wrap:wrap;gap:2px;background:#E9E9EE;border-radius:11px;padding:3px}
+.gb-app .whosw button{min-height:38px;padding:6px 14px;border:none;border-radius:9px;background:none;font-size:13px;font-weight:500;color:var(--muted)}
+.gb-app .whosw button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* 一覧の中のタブ（見積一覧・工事一覧） */
+.gb-app .ptabs{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:22px;border-bottom:1px solid var(--line2)}
+.gb-app .ptabs .subtab{min-height:44px;padding:10px 0 11px;margin-bottom:-1px;font-size:15px}
+.gb-app .ptabs .subtab span{margin-left:8px;padding:2px 8px;border-radius:999px;background:#E9E9EE;color:#3A3A3C;font-size:12px;font-weight:600}
+
+/* 提出期限・提出からの日数の見出し（色は lib/stage.ts の DueTone と、提出から n日の stale） */
+.gb-app .due{display:inline-block;min-width:86px;padding:5px 8px;border-radius:8px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap}
+.gb-app .due-over{background:#FDE3E6;color:#9E0A1F}
+.gb-app .due-today,.gb-app .due-stale{background:#FFE8D1;color:#8A4300}
+.gb-app .due-soon{background:#FFF3D6;color:#6B4E00}
+.gb-app .due-normal{background:#F0F0F3;color:#3A3A3C}
+.gb-app .due-unset{background:#F0F0F3;color:var(--muted)}
+
+/* 一覧の行（見積一覧・TOP）と、行のボタン */
+.gb-app .rows{margin-top:14px;background:var(--card);border-radius:var(--r);overflow:hidden}
+.gb-app .rows .empty{padding:16px 22px;font-size:14px}
+.gb-app .tsec .empty{padding:12px 0;font-size:14px}
+.gb-app .rrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 22px;border-top:1px solid var(--line)}
+.gb-app .rrow:first-child{border-top:none}
+@media (hover:hover){.gb-app .rrow:hover{background:#FAFAFC}}
+.gb-app .rmain,.gb-app .trow{display:flex;align-items:center;gap:16px;min-width:0;padding:0;border:none;background:none;text-align:left;color:inherit}
+.gb-app .rmain{flex:1 1 360px}
+.gb-app .rdue{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gb-app .rdue small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.gb-app .rname{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gb-app .rname b{font-size:15px;font-weight:600;line-height:1.45}
+.gb-app .rname small{font-size:12px;font-weight:500;color:var(--muted)}
+.gb-app .rside{flex:0 0 auto;max-width:112px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.gb-app .rside small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.gb-app .rwho{font-size:13px;font-weight:500;white-space:nowrap}
+.gb-app .ract{display:flex;gap:8px;flex:0 0 auto}
+.gb-app .rbtn{min-height:44px;padding:0 16px;border:none;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}
+.gb-app .rbtn:disabled{opacity:.35;cursor:not-allowed}
+.gb-app .rbtn-won{background:var(--accent)}
+.gb-app .rbtn-completed{background:#1F8A62}
+.gb-app .rbtn-lost,.gb-app .rbtn-plan{background:#E9E9EE;color:#3A3A3C}
+
+/* TOP（見積中と工事中を並べる） */
+.gb-app .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;align-items:start;margin-top:18px}
+.gb-app .tsec{min-width:0;padding:18px 22px 10px;background:var(--card);border-radius:var(--r)}
+.gb-app .tsec-h{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.gb-app .tsec-h h2{flex:1 1 auto;min-width:0;font-size:16px;font-weight:600}
+.gb-app .tsec-tag{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.gb-app .tsec-quote{background:#DCEBFF;color:#0B4A8F}
+.gb-app .tsec-work{background:#DDF2EA;color:#145C45}
+.gb-app .trow{width:100%;padding:12px 0;border-top:1px solid var(--line)}
+.gb-app .trow-work{flex-direction:column;align-items:stretch;gap:8px}
+.gb-app .twork-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.gb-app .twork-line{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;color:var(--muted)}
+.gb-app .twork-line .bar{flex:1 1 auto;margin-top:0}
+.gb-app .twork-line b{font-weight:600}
+.gb-app .twork-note{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;color:var(--muted)}
+
+/* 工事一覧（工事のカード） */
+.gb-app .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px;margin-top:18px}
+.gb-app .wcard{min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px 22px;background:var(--card);border-radius:var(--r)}
+.gb-app .wcard .bar{margin-top:0}
+.gb-app .wcard-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 12px}
+.gb-app .wcard-open{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:0;border:none;background:none;text-align:left;color:inherit}
+.gb-app .wcard-open b{font-size:17px;font-weight:600;line-height:1.4}
+.gb-app .wcard-open small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.gb-app .wcard-line{display:flex;align-items:baseline;gap:12px;font-size:13px;font-weight:500}
+.gb-app .wcard-line>:first-child{flex:1 1 auto}
+.gb-app .wcard-line b{font-weight:600}
+/* 工種の名前の列は、いちばん長い名前に合わせる（上限はカードの45%、超えた分は…で切る）。全行でバーの位置がそろう */
+.gb-app .wsteps{display:grid;grid-template-columns:fit-content(45%) 1fr 40px;align-items:center;gap:10px;font-size:13px}
+.gb-app .wstep{display:contents}
+.gb-app .wstep>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-app .wstep>span:last-child{text-align:right}
+.gb-app .wcard-foot{font-size:12.5px;font-weight:500;color:var(--muted)}
+
+
+/* ── 下のタブ ── */
+.gb-app .bnwrap{display:none}
+
+/* ── スマホ・予定 ── */
+@media(max-width:859px){
+  .gb-app .bnwrap{display:block;position:relative;z-index:32}
+  .gb-app .bottomnav{position:relative;z-index:1}
+  .gb-app .head-r{width:100%;justify-content:flex-start}
+  .gb-app .rrow{padding:12px 14px}
+  .gb-app .ract{flex:1 1 100%}
+  .gb-app .ract .rbtn{flex:1}
+  .gb-app .tsec{padding:16px 16px 8px}
+  .gb-app .wcard{padding:18px 16px}
+}
+
+/* 予定（予定タブの1日と週、TOP の今日の予定、入れる・直す画面）。種類の色は lib/schedule.ts の SCHEDULE_KINDS を style で渡す */
+.gb-app .sd-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.gb-app .sd-nav h2{min-width:8.5em;font-size:20px;font-weight:600;letter-spacing:-.02em;text-align:center}
+.gb-app .sd-step{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:18px;color:var(--ink)}
+@media (hover:hover){.gb-app .sd-step:hover{border-color:var(--ink)}}
+.gb-app .sd-nav .ghost-btn{min-height:44px}
+.gb-app .sd-nav .ghost-btn:disabled{opacity:.35;cursor:default;border-color:var(--line2)}
+.gb-app .sd-nav h2.sd-span{min-width:10em}
+/* その日いる工事（常駐の現場） */
+.gb-app .sd-band{display:block;padding:4px 8px;border-radius:6px;background:#F0F0F3;color:#3A3A3C;font-size:11.5px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+.gb-app .sd-lg-band{background:#F0F0F3;box-shadow:inset 0 0 0 1px var(--faint)}
+.gb-app .sd-free{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:14px;font-size:12px;font-weight:600;color:var(--muted)}
+
+/* 案A：1日の時間割（パソコン）。列は人、縦は時刻（1分＝1px、線は1時間ごと）。横にはみ出すのは表の中だけ */
+.gb-app .sd-table{margin-top:14px;background:var(--card);border-radius:var(--r);overflow-x:auto}
+.gb-app .sd-grid{display:grid}
+.gb-app .sd-corner{border-bottom:1px solid var(--line2)}
+.gb-app .sd-head{min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 10px;border-left:1px solid var(--line);border-bottom:1px solid var(--line2)}
+.gb-app .sd-head>b{font-size:14px;font-weight:600}
+.gb-app .sd-allday{display:block;width:100%;padding:4px 8px;border:none;border-radius:6px;text-align:left;font-size:11.5px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.gb-app .sd-hours{position:relative}
+.gb-app .sd-hours span{position:absolute;right:8px;margin-top:3px;font-size:11px;font-weight:500;color:var(--muted)}
+.gb-app .sd-col{position:relative;min-width:0;overflow:hidden;border-left:1px solid var(--line);
+  background-image:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent 60px)}
+.gb-app .sd-block{position:absolute;display:flex;flex-direction:column;overflow:hidden;padding:4px 8px;border:none;border-radius:8px;
+  text-align:left;font-size:12px;overflow-wrap:anywhere}
+.gb-app .sd-block b{font-weight:600}
+/* 1行目（時刻と種類）は1行で切る。行き先は ScheduleDay が枠の高さから決めた行数で切る（行の高さと余白は ScheduleDay の BLOCK_LINE・BLOCK_PAD） */
+.gb-app .sd-block>span{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-app .sd-block>b{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 案B：1週間の表（パソコン）。行は人、列は曜日。マスの中は上から工事・予定。土日は少し色を変え、今日の列は青字と薄い青。横にはみ出すのは表の中だけ（.sd-table） */
+.gb-app .sd-wday{padding:12px;border-left:1px solid var(--line);border-bottom:1px solid var(--line2);font-size:13px;font-weight:500;color:#3A3A3C}
+.gb-app .sd-wday.we{color:var(--muted)}
+.gb-app .sd-wday.today{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.gb-app .sd-wname{min-width:0;padding:12px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.gb-app .sd-wcell{min-width:0;min-height:96px;display:flex;flex-direction:column;gap:4px;padding:8px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gb-app .sd-wcell.we{background:var(--side)}
+.gb-app .sd-wcell.today{background:var(--accent-soft)}
+.gb-app .sd-wcell .sd-band{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-app .sd-witem{display:flex;flex-direction:column;gap:1px;width:100%;padding:4px 8px;border:none;border-radius:6px;
+  text-align:left;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.gb-app .sd-witem b{font-weight:600}
+.gb-app .sd-witem>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 案C：その日の一覧（スマホ） */
+.gb-app .sd-who{margin-top:16px}
+.gb-app .sd-week{display:flex;justify-content:space-between;gap:4px;margin-top:12px}
+.gb-app .sd-week button{flex:1 1 0;min-width:0;max-width:52px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:none;border-radius:12px;background:none;color:#3A3A3C}
+.gb-app .sd-week small{font-size:11px;font-weight:500}
+.gb-app .sd-week b{font-size:16px;font-weight:600}
+.gb-app .sd-week button.today b{color:var(--accent)}
+.gb-app .sd-week button.on{background:var(--ink);color:#fff}
+.gb-app .sd-week button.on b{color:#fff}
+.gb-app .sd-works{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.gb-app .sd-works .sd-band{padding:9px 12px;border-radius:10px;font-size:13px}
+.gb-app .sd-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.gb-app .sd-row{display:flex;align-items:stretch;gap:12px;width:100%;padding:0;border:none;background:none;text-align:left;color:inherit}
+.gb-app .sd-time{flex:0 0 46px;display:flex;flex-direction:column;align-items:flex-end;padding-top:12px}
+.gb-app .sd-time b{font-size:15px;font-weight:600}
+.gb-app .sd-time small{font-size:12px;font-weight:500;color:var(--muted)}
+.gb-app .sd-card{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:var(--card);border-radius:12px}
+.gb-app .sd-card-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.gb-app .sd-card-h small{font-size:12px;font-weight:500;color:#3A3A3C}
+.gb-app .sd-card>b{font-size:16px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.gb-app .sd-card>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12px;font-weight:500;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.gb-app .sd-tag{padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+/* 右下の ＋。スクロールする本文（.main）の下の端に留まり、下のタブには重ならない */
+.gb-app .sd-fab{position:sticky;bottom:16px;z-index:2;display:block;width:fit-content;margin:18px 0 0 auto;padding:14px 20px;border:none;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,113,227,.35)}
+
+/* 予定を入れる・直す画面（ドロワー） */
+.gb-app .sd-kinds{display:flex;flex-wrap:wrap;gap:8px}
+.gb-app .sd-kind{min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:14px;font-weight:600;color:var(--muted)}
+.gb-app .sd-kind.on{padding:0 13px;border-width:2px}
+.gb-app .sd-form .fl select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);
+  font-family:inherit;font-size:14px;color:var(--ink)}
+.gb-app .sd-form .fl select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gb-app .sd-form .fl input[type="time"]{-webkit-appearance:none;appearance:none;min-width:0;min-height:44px}
+.gb-app .sd-form .chip{min-height:40px}
+.gb-app .sd-switch{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:none;background:none;font-size:14px;font-weight:600;color:var(--ink)}
+
+/* TOP の今日の予定 */
+.gb-app .sd-today{margin-top:18px}
+.gb-app .sd-today h2 small{margin-left:10px;font-size:13px;font-weight:500;color:var(--muted)}
+.gb-app .sd-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px}
+.gb-app .sd-chip{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;max-width:100%;padding:8px 12px;border-radius:10px;
+  font-size:13px;overflow-wrap:anywhere}
+.gb-app .sd-chip b{font-weight:600}
+.gb-app .sd-chip small{font-size:12px;opacity:.8}
+
+/* パソコンは時間割か週の表、スマホは一覧。この区切りは上の .sidebar と同じ 859px */
+.gb-app .sd-sp{display:none}
+@media(max-width:859px){
+  .gb-app .sd-pc{display:none}
+  .gb-app .sd-sp{display:block}
+  .gb-app .sd-nav h2{font-size:18px}
+  /* 週のままスマホの幅に縮んだときは1日の一覧を出すので、「1日」を選んだ見た目にする（.subtab.on と同じ） */
+  .gb-app .subtab.sd-sp-on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+}
+
+/* ── 押せない間 ── */
+/*
+ * 押せない間の見た目。書き込みはたいてい一瞬で終わるので、0.25秒より長くかかったときだけ薄くする
+ * （書き込みのたびに一覧のボタンがいっせいに薄くなって戻る、ちらつきを出さない）
+ */
+.gb-app :is(.rbtn,.chip,.link-btn,.x,.thumb-x,.cost-row,.danger-btn,.ghost-btn,.primary,.sec){transition:opacity .15s}
+.gb-app :is(.rbtn,.chip,.link-btn,.x,.thumb-x,.cost-row,.danger-btn,.ghost-btn,.primary,.sec):disabled{opacity:.35;transition-delay:.25s}
+
+/*
+ * 押す面を44px四方より小さくしない（見た目は変えない）。中心に重ねた見えない当たり（::after）で、足りない分だけ広げる。
+ * .thumb-x はもともと位置を持つ（absolute）ので、position は足さない
+ */
+.gb-app :is(.link-btn,.d-close,.x,.danger-link,.chip,.subtab,.whosw button,.wk button,.confirm button,.ghost-btn,.sd-step,.cost-log-toggle){position:relative}
+.gb-app :is(.link-btn,.d-close,.x,.thumb-x,.danger-link,.chip,.subtab,.whosw button,.wk button,.confirm button,.ghost-btn,.sd-step,.cost-log-toggle)::after{
+  content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+
+/* ── 見本の画面だけ ── */
+/*
+ * 上に見本の帯、その下に本物の枠。高さは画面ちょうどで、流れるのは本物どおり .main の中。
+ * 解析の同意の帯が出ている間は、その高さ（ClarityAnalytics が <html> に入れる --consent-band-h）だけ縮めて、
+ * 下のタブと右下の ＋ を帯の上に出す。帯が閉じると変数が消えて、画面ちょうどに戻る
+ */
+.gb-app.gb-demo{display:flex;flex-direction:column;
+  height:calc(100vh - var(--consent-band-h,0px));height:calc(100dvh - var(--consent-band-h,0px))}
+.gb-app.gb-demo .shell{flex:1 1 auto;min-height:0;height:auto}
+/* 高さ・文字・線の色は本物の見本画面の帯に合わせる。帯の文は、句ごとにまとめて折り返す（句の途中で改行しない） */
+.gb-app .gb-band{flex:none;padding:4px 16px;background:#FFF4E5;color:#8A4300;border-bottom:1px solid #F0D9B8;
+  font-size:12px;font-weight:600;line-height:1.6;text-align:center}
+.gb-app .gb-band>span{display:inline-block}
+.gb-app .gb-band a{position:relative;display:inline-block;margin-left:14px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.gb-app .gb-band a::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+
+@media(max-width:859px){
+  /* 入力欄を押しても画面が拡大しない（iPhone は16pxより小さい入力欄で拡大する） */
+  .gb-app .fl input,.gb-app .fl textarea,.gb-app .sd-form .fl select{font-size:16px}
+}

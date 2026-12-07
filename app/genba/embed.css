@@ -1,0 +1,83 @@
+/*
+ * 紹介ページ（/genba）に直に描く、見本の画面の部品（embeds.tsx）の見た目。効くのは .genba-page .gb-embed の中だけ。
+ * 宣言は board.css の同じクラス（TOP の .tsec・.trow・.due・.sd-chip など）を写したもの。値を変えるときは board.css を先に直す。
+ * board.css は見本の画面全体（.gb-app。html:has(.gb-app) で背景や高さも決める）用なので、ここでは読まない。
+ * 変えたのは次だけ：
+ *   - 見出しは h2 ではなく .tsec-t、ボタンは押せない span（.link-btn は折り返さない）
+ *   - 今日の予定の上の余白（.sd-today の margin-top）は無し（紹介ページの土台の上に1枚で置くため）
+ *   - 工事中の線は灰の線（.bar-fill）と遅れの色の線（.bar-tone）の2枚
+ *   - 幅が狭いとき（400px 未満）は、見積の見出しの「（提出期限が近い順）」を、見出しの下の小さい副題にする
+ *   - もっと狭いとき（340px 未満）は、見積の行を2段にする（期限と担当の下に案件名。語の途中で折らないため）
+ * 余白・文字の大きさがスマホで変わる区切りは、本物の 859px ではなく紹介ページの 767px（genba.css と同じ）。
+ */
+.genba-page .gb-embed {
+  --bg: #F5F5F7; --card: #FFFFFF; --ink: #1D1D1F; --muted: #86868B; --faint: #C1C1C6;
+  --line: #EDEDF0; --line2: #E5E5EA; --accent: #0071E3; --accent-soft: #E8F1FD; --warn: #B25000; --crit: #D70015;
+  --r: 16px;
+  container-type: inline-size;
+  color: var(--ink); text-align: left;
+  font-family: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 16px; line-height: normal; letter-spacing: normal; font-feature-settings: normal; word-break: normal;
+  -webkit-font-smoothing: antialiased;
+}
+.genba-page .gb-embed * { margin: 0; padding: 0; box-sizing: border-box; }
+.genba-page .gb-embed .tabnum { font-variant-numeric: tabular-nums; }
+
+/* 案件名の上の小さい物件名・進み具合の線と予定の印 */
+.genba-page .gb-embed .prop { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.4; margin-bottom: 2px; }
+.genba-page .gb-embed .bar { position: relative; height: 4px; background: var(--line2); border-radius: 2px; margin-top: 18px; }
+.genba-page .gb-embed .bar i { position: absolute; height: 4px; border-radius: 2px; left: 0; top: 0; }
+.genba-page .gb-embed .plan { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--ink); border-radius: 1px; }
+.genba-page .gb-embed .link-btn { background: none; border: none; font-size: 12.5px; font-weight: 600; color: var(--accent); padding: 0; white-space: nowrap; }
+
+/* 提出期限の見出し */
+.genba-page .gb-embed .due { display: inline-block; min-width: 86px; padding: 5px 8px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.genba-page .gb-embed .due-over { background: #FDE3E6; color: #9E0A1F; }
+.genba-page .gb-embed .due-today, .genba-page .gb-embed .due-stale { background: #FFE8D1; color: #8A4300; }
+.genba-page .gb-embed .due-soon { background: #FFF3D6; color: #6B4E00; }
+.genba-page .gb-embed .due-normal { background: #F0F0F3; color: #3A3A3C; }
+.genba-page .gb-embed .due-unset { background: #F0F0F3; color: var(--muted); }
+
+/* 行 */
+.genba-page .gb-embed .trow { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 0; border: none; background: none; text-align: left; color: inherit; }
+.genba-page .gb-embed .rname { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.genba-page .gb-embed .rname b { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.genba-page .gb-embed .rname small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.genba-page .gb-embed .rwho { font-size: 13px; font-weight: 500; white-space: nowrap; }
+
+/* TOP の囲み（見積中・工事中・今日の予定） */
+.genba-page .gb-embed .tsec { min-width: 0; padding: 18px 22px 10px; background: var(--card); border-radius: var(--r); }
+.genba-page .gb-embed .tsec-h { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; }
+.genba-page .gb-embed .tsec-t { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 600; }
+.genba-page .gb-embed .tsec-tag { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.genba-page .gb-embed .tsec-quote { background: #DCEBFF; color: #0B4A8F; }
+.genba-page .gb-embed .tsec-work { background: #DDF2EA; color: #145C45; }
+.genba-page .gb-embed .trow { width: 100%; padding: 12px 0; border-top: 1px solid var(--line); }
+.genba-page .gb-embed .trow-work { flex-direction: column; align-items: stretch; gap: 8px; }
+.genba-page .gb-embed .twork-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.genba-page .gb-embed .twork-line { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.genba-page .gb-embed .twork-line .bar { flex: 1 1 auto; margin-top: 0; }
+.genba-page .gb-embed .twork-line b { font-weight: 600; }
+.genba-page .gb-embed .twork-note { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* 今日の予定 */
+.genba-page .gb-embed .sd-today .tsec-t small { margin-left: 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.genba-page .gb-embed .sd-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 12px; }
+.genba-page .gb-embed .sd-chip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; max-width: 100%; padding: 8px 12px; border-radius: 10px;
+  font-size: 13px; overflow-wrap: anywhere; }
+.genba-page .gb-embed .sd-chip b { font-weight: 600; }
+.genba-page .gb-embed .sd-chip small { font-size: 12px; opacity: .8; }
+
+@media (max-width: 767px) {
+  .genba-page .gb-embed .tsec { padding: 16px 16px 8px; }
+}
+/* 狭いとき、見積の見出しの「（提出期限が近い順）」は、見出しの下に1行の副題として置く（右の「見積一覧へ ›」と押し合わない） */
+@container (max-width: 399px) {
+  .genba-page .gb-embed .tsec-sub { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+}
+/* 狭いとき、見積の行は 期限・担当 の下に案件名（案件名の列が、いちばん長い語より狭くならないように） */
+@container (max-width: 339px) {
+  .genba-page .gb-embed .trow:not(.trow-work) { flex-wrap: wrap; gap: 6px 12px; }
+  .genba-page .gb-embed .trow:not(.trow-work) .rwho { margin-left: auto; }
+  .genba-page .gb-embed .trow:not(.trow-work) .rname { order: 1; flex-basis: 100%; }
+}
