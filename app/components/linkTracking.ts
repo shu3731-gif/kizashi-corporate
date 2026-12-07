@@ -4,7 +4,7 @@
 // 受け口の URL が空のあいだは何も送らない
 // sessionStorage はタブごとなので、別のタブで開き直すと c は引き継がない（仕様）
 
-export const VIEW_LOG_URL = ""
+export const VIEW_LOG_URL = "https://script.google.com/macros/s/AKfycbySdMwh6A4YOMd3I-_ImmhH7q2WZ7XEn1T2PAsT17VAfR3cZXM8Mtp3U885brXtNYDQ/exec"
 
 export const C_PATTERN = /^\d{1,6}-[a-z0-9]{6}$/
 const C_STORAGE_KEY = "kizashi-link-c-v2"
