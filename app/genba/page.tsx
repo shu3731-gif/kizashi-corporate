@@ -1,41 +1,46 @@
 import type { CSSProperties } from "react"
 import Link from "next/link"
-import { Car, Mail, Moon, Phone, Presentation, Reply, Sunrise, Sunset, UserRound } from "lucide-react"
+import { Mail, Phone } from "lucide-react"
 import { SCHEDULE_KINDS, type ScheduleKind } from "./_board/lib/schedule.ts"
-import { DEMO_FEATURED_CASE } from "./_board/demoData.ts"
 import { PcFrame, PhoneFrame, Phrases, Shot, TabIcon, type TabId, WEEK_TODAY_BOX } from "./parts"
-import { QuotesEmbed, TodayEmbed, WorksEmbed } from "./embeds"
 import { MOTION_SCRIPT } from "./motion"
 import GenbaMotion from "./GenbaMotion"
 import "./genba.css"
 
 // 現場ボードの紹介ページ。見た目は現場ボードの製品の色（白地・青）、書体は端末のゴシック。
-// 見本の画面（/genba/demo）へのリンクは <a> にする（見本の画面は URL の ?tab= などを最初の1回だけ読むので、ページを読み込み直して開く）
-// 計測の data-cta は、メールと電話の2つだけに付ける
+// 見本の画面（/genba/demo）へのリンクは <a> にする（見本の画面は URL の ?tab= などを最初の1回だけ読むので、ページを読み込み直して開く）。
+// target は付けない（別のタブには c が引き継がれず、demo が記録できない）
+// 計測の data-cta は、メールと電話のボタン（ヒーローと連絡）だけに付ける
 // 見出し・リード・カードの題・ボタンは、「｜」の区切り（Phrases）でしか改行しない
 // 動き：.gp-rv（現れる）・.gp-rv-group（子が順に現れる）・.gp-play（見本の動き）は、見えたときに GenbaMotion が is-in を付ける（genba.css の「動き」）
+// 区切りは 0 ヘッダー・1 ヒーロー・2 要点・3 できること・4 費用・5 作っている人・6 連絡・7 フッター（genba.css の見出しの数字と同じ）
 
 // 費用はここだけで決める（数字を変えるときはこの定数だけ直す）
 const PRICING = {
   monitorSlots: 3,
-  monitorMonths: 6,
   monitorInitial: "10万円",
   monitorMonthly: "1万円",
   regularInitial: "30万円",
   regularMonthly: "3万円",
   tax: "税別",
+  cancelNotice: "2か月前",
 }
 
 const MAIL = "info@kizashiatelier.com"
-const MAIL_HREF = `mailto:${MAIL}?subject=${encodeURIComponent("現場ボードについて")}`
+const MAIL_SUBJECT = "現場ボードについて"
+// 本文の改行は CR LF（mailto の決まり）
+const MAIL_BODY = ["詳しく聞きたいです。", "", "会社名：", "お名前：", "お電話番号（任意）："].join("\r\n")
+const MAIL_HREF = `mailto:${MAIL}?subject=${encodeURIComponent(MAIL_SUBJECT)}&body=${encodeURIComponent(MAIL_BODY)}`
+const TEL = "080-6727-8915"
 const TEL_HREF = "tel:08067278915"
+const TEL_HOURS = "平日 8:00〜21:00"
 const DEMO = "/genba/demo"
 
 /** 子の順番（genba.css の動きが、これで少しずつずらす） */
 const order = (i: number) => ({ "--i": i }) as CSSProperties
 
 /** 見出しの行。1行ずつ下から上がる */
-const H1_LINES = ["案件と予定を、", "1つの画面に。"]
+const H1_LINES = ["毎晩の段取りの", "電話を、減らす。"]
 
 /** ファーストビューの色チップ。見本の画面の「今日の予定」にある予定から（色は本物の SCHEDULE_KINDS） */
 const HERO_CHIPS: [time: string, kind: ScheduleKind][] = [
@@ -45,112 +50,54 @@ const HERO_CHIPS: [time: string, kind: ScheduleKind][] = [
 ]
 
 const POINTS = [
-  { key: "画面", text: "スマホと｜パソコンで同じ" },
-  { key: "作り方", text: "今の呼び方・｜項目のまま" },
-  { key: "費用", text: `最初の${PRICING.monitorMonths}か月 ｜月${PRICING.monitorMonthly}・｜先着${PRICING.monitorSlots}社` },
+  { key: "画面", text: "事務所のパソコンと｜現場のスマホで、｜同じ予定" },
+  { key: "作り方", text: "今の呼び方・｜書き方のまま" },
+  { key: "費用", text: `初期${PRICING.monitorInitial}・｜月${PRICING.monitorMonthly}（${PRICING.tax}）・｜先着${PRICING.monitorSlots}社` },
 ]
 
-const PROBLEMS = [
-  { tool: "電話", Icon: Phone, text: "明日どの現場に｜誰が行くかを、｜毎晩電話で｜確かめている" },
-  { tool: "ホワイトボード", Icon: Presentation, text: "見積の提出期限を、｜ホワイトボードと記憶で｜追いかけている" },
-  { tool: "現場に行く", Icon: Car, text: "工事の進み具合が、｜現場に行くか｜電話しないと｜分からない" },
-  { tool: "担当者の頭の中", Icon: UserRound, text: "担当が休むと、｜どこまで進んでいるか｜誰も分からない" },
-]
-
-/** 1つの現場の画面（スマホの画像を、ほぼ実寸で） */
-function CaseSample() {
-  return (
-    <PhoneFrame className="gp-case-phone">
-      <Shot
-        id="case-sp"
-        alt="1つの現場の画面（見本）。進み具合の数字と線、発注元や工期などの案件情報が並んでいる"
-        sizes="(min-width: 768px) 390px, calc(100vw - 48px)"
-      />
-    </PhoneFrame>
-  )
-}
-
-const FEATURES: {
-  tab: TabId
-  tag: string
-  title: string
-  body: string
-  link: string
-  href: string
-  Sample: () => React.ReactNode
-}[] = [
-  {
-    tab: "sched",
-    tag: "予定",
-    title: "誰が、何時に、｜どの現場へ。",
-    body: "予定の種類ごとに色が分かれています。社長も職人さんも、同じ予定をスマホで見られます。",
-    link: "予定の画面を触る",
-    href: `${DEMO}?tab=sched`,
-    Sample: TodayEmbed,
-  },
+/** 予定のほかに、同じ形で作れるもの（札・困りごと・変わること） */
+const MORE: { tab: TabId; tag: string; pain: string; body: string }[] = [
   {
     tab: "quotes",
     tag: "見積",
-    title: "提出期限が近い順に、｜並びます。",
-    body: "「今日まで」「期限切れ」が色で分かります。出し忘れに、前の日に気づけます。",
-    link: "見積の画面を触る",
-    href: `${DEMO}?tab=quotes`,
-    Sample: QuotesEmbed,
+    pain: "見積の提出期限を、｜ホワイトボードと記憶で｜追いかけている",
+    body: "提出期限が近い順に並び、今日まで・期限切れが色で分かります。出し忘れに、前の日に気づけます。",
   },
   {
     tab: "works",
     tag: "工事",
-    title: "遅れている現場が、｜先に目に入ります。",
-    body: "工期に対してどこまで進んだかを、1本の線で見られます。予定より遅れると、線の色が変わります。",
-    link: "工事の画面を触る",
-    href: `${DEMO}?tab=works`,
-    Sample: WorksEmbed,
+    pain: "工事の進み具合が、｜現場に行くか｜電話しないと｜分からない",
+    body: "工期に対してどこまで進んだかを、1本の線で見られます。遅れている現場は、線の色が変わります。",
   },
   {
     tab: "top",
     tag: "案件",
-    title: "1つの現場のことが、｜1か所に。",
-    body: "発注元、工期、工種ごとの進み、書類、引き継ぎメモ。担当が替わっても、ここを見れば分かります。",
-    link: "現場の中身を開く",
-    href: `${DEMO}?tab=works&open=${DEMO_FEATURED_CASE}`,
-    Sample: CaseSample,
+    pain: "担当が休むと、｜どこまで進んでいるか｜誰も分からない",
+    body: "発注元、工期、工種ごとの進み、書類、引き継ぎメモを、現場ごとに1か所にまとめます。",
   },
 ]
 
-const ROLES = [
-  {
-    who: "社長",
-    when: "朝",
-    Icon: Sunrise,
-    title: "朝、｜車に乗る前に。",
-    body: "今日だれがどこにいるか、遅れている現場はないか。スマホで見てから出かけられます。確認の電話が減ります。",
-    link: "TOP の画面を触る",
-    href: `${DEMO}?tab=top`,
-  },
-  {
-    who: "事務の方",
-    when: "夕方",
-    Icon: Sunset,
-    title: "見積の期限と、｜明日の段取りを。",
-    body: "提出期限の近い見積と週の予定を、同じ画面で確かめられます。ホワイトボードを書き直す手間がなくなります。",
-    link: "見積の画面を触る",
-    href: `${DEMO}?tab=quotes`,
-  },
-  {
-    who: "職人さん",
-    when: "前の晩",
-    Icon: Moon,
-    title: "明日の現場を、｜前の晩に。",
-    body: "自分の予定だけを出して、どこへ何時に行くかを確かめられます。終わった工程は、ボタンで進みを入れられます。",
-    link: "予定の画面を触る",
-    href: `${DEMO}?tab=sched`,
-  },
+/** モニターとして、お願いすること */
+const MONITOR_ASKS: string[] = [
+  "月1回・15分ほど、使ってみての感想を聞かせてください（電話で構いません）。",
+  "導入の前と後で、その作業にかかる時間を一緒に測らせてください。",
+  "使い方の記録（どの画面をいつ使ったか。案件の中身は含みません）を、改善に使わせてください。",
+  "社名を伏せた事例として、紹介させてください。",
 ]
 
-const STEPS = [
-  { no: "01", title: "今のやり方を｜伺う", body: "電話・ホワイトボード・Excel で、何をどう回しているかを伺います。オンライン30分ほどでも構いません。" },
-  { no: "02", title: "自社用に｜作る", body: "今の呼び方や項目のまま、画面を作ります。使い方を覚え直す必要がないようにします。" },
-  { no: "03", title: "使いながら｜直す", body: "実際に使っていただき、合わないところを直していきます。" },
+/** 作っている人の会社の表 */
+const MAKER_FACTS: [label: string, value: string][] = [
+  ["会社名", "株式会社兆（きざし）"],
+  ["代表", "代表取締役 渡辺 洲（わたなべ しゅう）"],
+  ["所在地", "〒160-0022 東京都新宿区新宿1-36-2 新宿第七葉山ビル3F"],
+  ["事業", "Webサイトの制作、業務の仕組みづくり（いまは建設の会社向けに絞っています）"],
+]
+
+/** ご連絡のあとの進め方 */
+const STEPS: { no: string; title: string; body: string }[] = [
+  { no: "01", title: "今のやり方を｜伺う", body: "電話かオンラインで30分ほど。今の予定の立て方や、お使いの表を伺います。" },
+  { no: "02", title: "書面で｜ご提案", body: "最初に作る仕組みを1つに絞り、始める日と費用を書面にします。導入するかは、これを見て決めていただけます。" },
+  { no: "03", title: "作って、｜使いながら直す", body: "今の呼び方・書き方のまま作り、使っていただきながら、合わないところを直します。" },
 ]
 
 /** リンクの「›」。指したときに右へ動く */
@@ -168,11 +115,10 @@ export default function GenbaPage() {
         <div className="gp-in">
           <p className="gp-brand">
             <span className="gp-word">現場<span>ボード</span></span>
-            <span className="gp-by">by Kizashi Inc.</span>
+            <span className="gp-by">株式会社兆</span>
           </p>
           <nav className="gp-head-nav" aria-label="このページの操作">
-            <a href={DEMO} className="gp-btn">見本の画面を触る</a>
-            <a href="#contact" className="gp-btn-sec gp-head-contact">相談する</a>
+            <a href="#contact" className="gp-btn">問い合わせ</a>
           </nav>
         </div>
       </header>
@@ -181,7 +127,7 @@ export default function GenbaPage() {
         <section className="gp-hero" aria-labelledby="gp-title">
           <div className="gp-in gp-grid">
             <div className="gp-hero-copy">
-              <p className="gp-eyebrow">建設・内装・設備工事の会社向け</p>
+              <p className="gp-eyebrow">建設・内装・設備・電気工事の会社向け</p>
               <h1 id="gp-title" className="gp-h1">
                 {H1_LINES.map((line, i) => (
                   <span key={line} className="gp-line"><span style={order(i)}>{line}</span></span>
@@ -199,16 +145,20 @@ export default function GenbaPage() {
                 })}
               </ul>
               <p className="gp-lead">
-                <Phrases text="電話と｜ホワイトボードと｜Excelで｜回している｜段取りを、｜社長も｜職人さんも｜スマホで｜見られる形にします。" />
+                <Phrases text="誰が、いつ、｜どの現場に行くか。｜社長も｜職人さんも、｜スマホで｜同じ予定を｜見られるようにします。" />
                 <br />
-                <Phrases text="今のやり方は、｜そのままに。" />
+                <Phrases text="書き方は、｜今のExcelや｜ホワイトボードのままで。" />
               </p>
               <div className="gp-hero-cta">
-                <a href={DEMO} className="gp-btn gp-btn-lg">見本の画面を触る<Arr /></a>
-                <a href="#contact" className="gp-btn-sec gp-btn-lg">番号だけ返信して相談する<Arr /></a>
+                <a href={MAIL_HREF} className="gp-btn gp-btn-lg" data-cta="mail">
+                  <Mail size={18} aria-hidden="true" />メールで問い合わせる
+                </a>
+                <a href={TEL_HREF} className="gp-btn-sec gp-btn-lg" data-cta="tel" aria-label={`電話をかける ${TEL}`}>
+                  <Phone size={18} aria-hidden="true" /><span className="tnum">{TEL}</span>
+                </a>
               </div>
               <p className="gp-hero-note">
-                <Phrases text="見本は｜ログインなし・｜架空のデータです。｜相談は、｜お送りしたメールに｜番号を返すだけ。" />
+                <Phrases text="ご相談と、｜費用を書いた｜提案の書面までは｜無料です。" />
               </p>
             </div>
 
@@ -249,44 +199,15 @@ export default function GenbaPage() {
           </div>
         </section>
 
-        <section className="gp-sec gp-sec-gray gp-problems-sec" aria-labelledby="gp-problems">
+        <section className="gp-sec" aria-labelledby="gp-features">
           <div className="gp-in">
-            <h2 id="gp-problems" className="gp-h2 gp-rv"><Phrases text="こんなこと、｜ありませんか" /></h2>
-            <ul className="gp-problems gp-rv-group">
-              {PROBLEMS.map(({ tool, Icon, text }) => (
-                <li key={tool} className="gp-problem">
-                  <p className="gp-tool"><Icon size={14} aria-hidden="true" /><span>今の道具</span><b>{tool}</b></p>
-                  <p className="gp-problem-text"><Phrases text={text} /></p>
-                </li>
-              ))}
-            </ul>
-            <p className="gp-bridge gp-rv"><Phrases text="現場ボードは、｜これを1つの画面に｜まとめます。" /></p>
-          </div>
-        </section>
-
-        <section className="gp-sec gp-features-sec" aria-labelledby="gp-features">
-          <div className="gp-in">
-            <h2 id="gp-features" className="gp-h2 gp-rv"><Phrases text="見本の画面で、｜できること" /></h2>
+            <h2 id="gp-features" className="gp-h2 gp-rv"><Phrases text="毎日の手間が、｜こう変わります" /></h2>
             <div className="gp-features">
-              {FEATURES.map(({ tab, tag, title, body, link, href, Sample }) => (
-                <article key={tag} className="gp-feature">
-                  <div className="gp-feature-text gp-rv-group">
-                    <p className="gp-tab"><TabIcon tab={tab} />{tag}</p>
-                    <h3 className="gp-h3"><Phrases text={title} /></h3>
-                    <p className="gp-body">{body}</p>
-                    <a href={href} className="gp-link">{link}<Arr /></a>
-                  </div>
-                  <div className="gp-stage gp-rv">
-                    <Sample />
-                  </div>
-                </article>
-              ))}
               <article className="gp-feature gp-feature-wide">
                 <div className="gp-feature-text gp-rv-group">
-                  <p className="gp-tab"><TabIcon tab="sched" />週の表</p>
-                  <h3 className="gp-h3"><Phrases text="事務所のパソコンでは、｜1週間を表で。" /></h3>
-                  <p className="gp-body">誰がどの日にどの現場にいるかを、1枚の表で見られます。</p>
-                  <a href={`${DEMO}?tab=sched&view=week`} className="gp-link">週の表を触る<Arr /></a>
+                  <p className="gp-tab"><TabIcon tab="sched" />予定</p>
+                  <h3 className="gp-h3"><Phrases text="誰が、どの日に、｜どの現場か。｜1枚の表で。" /></h3>
+                  <p className="gp-body">事務所のパソコンでは1週間を1枚の表で、現場の職人さんはスマホで、同じ予定を見られます。元請さんごとに分かれた現場も、自社の1枚にまとまります。予定を直すのは、1か所だけです。</p>
                 </div>
                 <div className="gp-stage gp-stage-week gp-rv">
                   <p className="gp-week-hint">横にずらすと1週間が見られます</p>
@@ -311,55 +232,20 @@ export default function GenbaPage() {
                 </div>
               </article>
             </div>
-          </div>
-        </section>
-
-        <section className="gp-sec gp-sec-gray gp-roles-sec" aria-labelledby="gp-roles">
-          <div className="gp-in">
-            <h2 id="gp-roles" className="gp-h2 gp-rv">使う人ごとの場面</h2>
-            <div className="gp-roles gp-rv-group">
-              {ROLES.map(({ who, when, Icon, title, body, link, href }) => (
-                <article key={who} className="gp-role">
-                  <p className="gp-role-who">
-                    <span>{who}</span>
-                    <span className="gp-when"><Icon size={14} aria-hidden="true" />{when}</span>
-                  </p>
-                  <h3><Phrases text={title} /></h3>
-                  <p className="gp-role-body">{body}</p>
-                  <a href={href} className="gp-link">{link}<Arr /></a>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="gp-demo" aria-labelledby="gp-demo">
-          <div className="gp-in gp-grid">
-            <div className="gp-demo-text gp-rv-group">
-              <h2 id="gp-demo" className="gp-h2"><Phrases text="見本の画面を、｜そのまま触れます。" /></h2>
-              <p className="gp-body">ログインはいりません。架空の会社のデータで、予定・見積・工事の画面を動かせます。入れた予定や進みは保存されず、ページを閉じると元に戻ります。</p>
-              <a href={DEMO} className="gp-btn-white gp-btn-lg">見本の画面を触る<Arr /></a>
-            </div>
-            <div className="gp-demo-visual gp-rv">
-              <PhoneFrame className="gp-demo-phone">
-                <Shot id="sched-sp" alt="" sizes="(min-width: 768px) 240px, 200px" />
-              </PhoneFrame>
-            </div>
-          </div>
-        </section>
-
-        <section className="gp-sec" aria-labelledby="gp-steps">
-          <div className="gp-in">
-            <h2 id="gp-steps" className="gp-h2 gp-rv">進め方</h2>
-            <ol className="gp-steps gp-rv-group">
-              {STEPS.map((step) => (
-                <li key={step.no} className="gp-step">
-                  <span className="gp-step-no tnum">{step.no}</span>
-                  <h3><Phrases text={step.title} /></h3>
-                  <p>{step.body}</p>
+            <h3 className="gp-h3 gp-more-title gp-rv"><Phrases text="予定のほかにも、｜同じ形で作れます" /></h3>
+            <ul className="gp-more gp-rv-group">
+              {MORE.map(({ tab, tag, pain, body }) => (
+                <li key={tag} className="gp-more-item">
+                  <p className="gp-tab"><TabIcon tab={tab} />{tag}</p>
+                  <h3><Phrases text={pain} /></h3>
+                  <p className="gp-more-body">{body}</p>
                 </li>
               ))}
-            </ol>
+            </ul>
+            <div className="gp-demo-entry gp-rv">
+              <a href={`${DEMO}?tab=sched&view=week`} className="gp-btn-sec">見本の画面を触ってみる<Arr /></a>
+              <p><Phrases text="ログインなし・｜架空の会社のデータです。｜入れた予定は｜保存されません。" /></p>
+            </div>
           </div>
         </section>
 
@@ -367,9 +253,10 @@ export default function GenbaPage() {
           <div className="gp-in gp-grid gp-pricing">
             <div className="gp-pricing-intro gp-rv-group">
               <h2 id="gp-pricing" className="gp-h2">費用</h2>
+              <p className="gp-body">立ち上げたばかりのため、最初の{PRICING.monitorSlots}社に限り、モニター価格でお作りします。</p>
               <ul className="gp-price-notes">
-                <li>モニター価格は、先着{PRICING.monitorSlots}社までです。</li>
-                <li className="gp-price-note-key">定価は 初期費用 {PRICING.regularInitial}・月額 {PRICING.regularMonthly}（{PRICING.tax}）です。</li>
+                <li>モニター価格でお作りするのは、仕組み1つです（たとえば、予定の表）。ほかの仕組みも作るときは、別にお見積りします。</li>
+                <li className="gp-price-note-key">{PRICING.monitorSlots + 1}社目からは定価で、初期費用 {PRICING.regularInitial}・月額 {PRICING.regularMonthly}（{PRICING.tax}）です。</li>
                 <li>仕組みによっては、外部サービスの利用料（実費）が別にかかります。</li>
               </ul>
             </div>
@@ -383,21 +270,31 @@ export default function GenbaPage() {
                   <dt>初期費用</dt>
                   <dd className="gp-fee"><b className="tnum">{PRICING.monitorInitial}</b></dd>
                 </div>
-                <div className="gp-price-months">
+                <div className="gp-price-row">
                   <dt>月額</dt>
-                  <dd className="gp-segs">
-                    <span className="gp-seg gp-seg-now">
-                      <span className="gp-seg-when tnum">1〜{PRICING.monitorMonths}か月目</span>
-                      <span className="gp-fee"><small>月</small><b className="tnum">{PRICING.monitorMonthly}</b></span>
-                    </span>
-                    <span className="gp-seg-arrow" aria-hidden="true">→</span>
-                    <span className="gp-seg">
-                      <span className="gp-seg-when tnum">{PRICING.monitorMonths + 1}か月目から</span>
-                      <span className="gp-fee"><small>月</small><b className="tnum">{PRICING.regularMonthly}</b><small>（定価）</small></span>
-                    </span>
+                  <dd className="gp-fee"><small>月</small><b className="tnum">{PRICING.monitorMonthly}</b></dd>
+                </div>
+              </dl>
+              <p className="gp-price-keep"><Phrases text="使い続けても、｜定価には上がりません。" /></p>
+              <dl className="gp-price-end">
+                <div>
+                  <dt>やめるとき</dt>
+                  <dd>
+                    <p><Phrases text={`${PRICING.cancelNotice}までに｜お知らせいただければ、｜いつでもやめられます。`} /></p>
+                    <p>やめるときは、データをすべてお渡しします。</p>
                   </dd>
                 </div>
               </dl>
+            </div>
+            <div className="gp-monitor">
+              <h3 className="gp-h3 gp-rv"><Phrases text="モニターとして、｜お願いすること" /></h3>
+              <ul className="gp-rv-group">
+                {MONITOR_ASKS.map((ask) => (
+                  <li key={ask}>
+                    <p>{ask}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -406,34 +303,50 @@ export default function GenbaPage() {
           <div className="gp-in gp-grid gp-maker">
             <h2 id="gp-maker" className="gp-h2 gp-rv">作っている人</h2>
             <div className="gp-maker-text gp-rv">
-              <p className="gp-maker-name">株式会社兆（きざし）<br />代表取締役 渡辺 洲</p>
-              <p className="gp-body">業務をツールに合わせるのではなく、今のやり方はそのままに、手間のかかっている作業だけを仕組みにしています。</p>
+              <dl className="gp-maker-facts">
+                {MAKER_FACTS.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="gp-body">現場ボードは、東京で改修工事をしている社員8名の会社に、毎日の段取りや見積の進め方を伺いながら作り始めました。伺った手間を、一つずつ画面にしてきました。</p>
+              <p className="gp-body">業務の仕組みを建設の会社に絞っているのは、1件の見積の金額が大きく、職人さんの段取りも毎日変わる仕事だからです。電話やホワイトボード、Excelで回していると、確かめる手間と漏れがどうしても増えます。そこを減らすのが、いちばん役に立てるところだと考えています。</p>
+              <p className="gp-body">株式会社兆は、立ち上げたばかりの会社です。大きな実績は、まだありません。そのため最初の{PRICING.monitorSlots}社には、モニター価格で使っていただきながら、一緒に直していきます。お電話もメールも、渡辺が直接お受けします。</p>
             </div>
           </div>
         </section>
 
         <section className="gp-sec gp-sec-gray" id="contact" aria-labelledby="gp-contact">
           <div className="gp-in">
-            <h2 id="gp-contact" className="gp-h2 gp-rv"><Phrases text="ご相談の方法を、｜選んでください" /></h2>
+            <h2 id="gp-contact" className="gp-h2 gp-rv"><Phrases text="電話か、メールで｜ご連絡ください" /></h2>
+            <p className="gp-body gp-contact-lead gp-rv">ご相談と、費用を書いた提案の書面までは無料です。お話を伺ったその場で、契約をお願いすることはありません。</p>
             <div className="gp-ways gp-rv-group">
-              <div className="gp-way gp-way-first">
-                <span className="gp-way-icon" aria-hidden="true"><Reply size={20} /></span>
-                <h3>番号だけ返信</h3>
-                <p>いちばん早い方法です。お送りしたご案内のメールに、手間のかかっている作業の番号だけ返信してください。</p>
-              </div>
               <a href={MAIL_HREF} className="gp-way" data-cta="mail">
                 <span className="gp-way-icon" aria-hidden="true"><Mail size={20} /></span>
-                <h3>メールで聞く</h3>
+                <h3>メールで問い合わせる</h3>
                 <p className="gp-way-value">{MAIL}</p>
+                <p>ひと言で構いません。会社名とお名前をお書きください。</p>
               </a>
               <a href={TEL_HREF} className="gp-way" data-cta="tel">
                 <span className="gp-way-icon" aria-hidden="true"><Phone size={20} /></span>
                 <h3>電話で話す</h3>
-                <p className="gp-way-value tnum">080-6727-8915</p>
-                <p className="tnum">平日 8:00〜21:00</p>
+                <p className="gp-way-value tnum">{TEL}</p>
+                <p className="tnum">{TEL_HOURS}</p>
+                <p>出られないときは、折り返します。</p>
               </a>
             </div>
-            <a href={DEMO} className="gp-btn-sec gp-contact-demo">先に見本の画面を触ってみる<Arr /></a>
+            <h3 className="gp-h3 gp-after gp-rv">ご連絡のあと</h3>
+            <ol className="gp-steps gp-rv-group">
+              {STEPS.map((step) => (
+                <li key={step.no} className="gp-step">
+                  <span className="gp-step-no tnum">{step.no}</span>
+                  <h4><Phrases text={step.title} /></h4>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       </main>

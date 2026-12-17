@@ -3,7 +3,7 @@
 // ビルドとは別。見本の画面を変えたときだけ撮り直す
 // 使い方: 開発サーバーを立ち上げてから  npm run shots:genba
 //         別の場所で開いているときは      BASE_URL=http://localhost:3010 npm run shots:genba
-// 「今日の予定」「見積中」「工事中」は画像にせず、紹介ページが本物の部品と同じ形で直に描く（app/genba/embeds.tsx）
+// 「今日の予定」「見積中」「工事中」の部品だけの画像は撮らない（紹介ページには載せていない）
 import { chromium } from "playwright"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
